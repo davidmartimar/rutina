@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1a1a1a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Rutina" />
+<title>Rutina · Longevidad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1a1a'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23C8F5A0'%3E◐%3C/text%3E%3C/svg%3E" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f5f2eb;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; }
+  /* Scrollbar hidden on mobile */
+  ::-webkit-scrollbar { display: none; }
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+const ACCENT = "#C8F5A0";
+const WARN = "#F5C8A0";
+const DANGER = "#F5A0A0";
+const DAILY = "#A0D8F5";
+
+const ExerciseIllustration = ({ type, color = "#1a1a1a" }) => {
+  const illustrations = {
+    dead_bug: (
+      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="95" width="200" height="3" fill={color} opacity="0.3" />
+        <path d="M 40 95 Q 100 85 160 95" stroke={color} strokeWidth="3" fill="none" />
+        <circle cx="35" cy="90" r="8" fill={color} />
+        <line x1="60" y1="90" x2="60" y2="50" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="80" y1="88" x2="90" y2="45" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="120" y1="92" x2="145" y2="60" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="140" y1="93" x2="170" y2="75" stroke={color} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+    bird_dog: (
+      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
+        <line x1="60" y1="60" x2="140" y2="60" stroke={color} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="55" cy="55" r="8" fill={color} />
+        <line x1="60" y1="60" x2="60" y2="105" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="60" x2="100" y2="105" stroke={color} strokeWidth="3" />
+        <line x1="55" y1="60" x2="30" y2="30" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="140" y1="60" x2="175" y2="45" stroke={color} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+    dead_hang: (
+      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
+        <line x1="20" y1="25" x2="180" y2="25" stroke={color} strokeWidth="4" />
+        <line x1="95" y1="25" x2="95" y2="40" stroke={color} strokeWidth="3" />
+        <line x1="105" y1="25" x2="105" y2="40" stroke={color} strokeWidth="3" />
+        <circle cx="100" cy="50" r="10" fill={color} />
+        <line x1="100" y1="60" x2="100" y2="115" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="115" x2="88" y2="145" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="115" x2="112" y2="145" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    thoracic: (
+      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
+        <line x1="50" y1="70" x2="130" y2="70" stroke={color} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="45" cy="65" r="7" fill={color} />
+        <line x1="55" y1="70" x2="55" y2="105" stroke={color} strokeWidth="3" />
+        <line x1="90" y1="70" x2="90" y2="105" stroke={color} strokeWidth="3" />
+        <line x1="115" y1="70" x2="115" y2="105" stroke={color} strokeWidth="3" />
+        <path d="M 130 70 Q 160 40 170 20" stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" />
+        <circle cx="170" cy="20" r="4" fill={color} />
+      </svg>
+    ),
+    archer: (
+      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="100" width="200" height="3" fill={color} opacity="0.3" />
+        <circle cx="100" cy="35" r="8" fill={color} />
+        <line x1="100" y1="43" x2="100" y2="85" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="85" x2="70" y2="100" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="85" x2="130" y2="100" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="55" x2="40" y2="90" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="100" y1="55" x2="155" y2="75" stroke={color} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+    pullup: (
+      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
+        <line x1="20" y1="25" x2="180" y2="25" stroke={color} strokeWidth="4" />
+        <line x1="80" y1="25" x2="80" y2="50" stroke={color} strokeWidth="3" />
+        <line x1="120" y1="25" x2="120" y2="50" stroke={color} strokeWidth="3" />
+        <circle cx="100" cy="55" r="9" fill={color} />
+        <line x1="80" y1="50" x2="100" y2="70" stroke={color} strokeWidth="3" />
+        <line x1="120" y1="50" x2="100" y2="70" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="64" x2="100" y2="115" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="115" x2="85" y2="145" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="115" x2="115" y2="145" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    bulgarian: (
+      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="125" width="200" height="3" fill={color} opacity="0.3" />
+        <rect x="140" y="85" width="40" height="5" fill={color} opacity="0.5" />
+        <circle cx="80" cy="30" r="8" fill={color} />
+        <line x1="80" y1="38" x2="80" y2="85" stroke={color} strokeWidth="4" />
+        <line x1="80" y1="85" x2="75" y2="125" stroke={color} strokeWidth="4" />
+        <line x1="80" y1="85" x2="150" y2="100" stroke={color} strokeWidth="4" />
+        <line x1="150" y1="100" x2="160" y2="88" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    nordic: (
+      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="125" width="200" height="3" fill={color} opacity="0.3" />
+        <rect x="20" y="118" width="35" height="6" rx="2" fill={color} opacity="0.5" />
+        <circle cx="160" cy="60" r="8" fill={color} />
+        <line x1="155" y1="65" x2="80" y2="105" stroke={color} strokeWidth="4" />
+        <line x1="80" y1="105" x2="40" y2="120" stroke={color} strokeWidth="4" />
+        <line x1="160" y1="60" x2="180" y2="80" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="155" y1="65" x2="135" y2="85" stroke={color} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+    glute_bridge: (
+      <svg viewBox="0 0 200 100" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="88" width="200" height="3" fill={color} opacity="0.3" />
+        <circle cx="30" cy="80" r="8" fill={color} />
+        <path d="M 38 78 Q 90 35 140 70" stroke={color} strokeWidth="4" fill="none" />
+        <line x1="140" y1="70" x2="150" y2="88" stroke={color} strokeWidth="3" />
+        <line x1="140" y1="70" x2="170" y2="88" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    pike: (
+      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
+        <circle cx="60" cy="90" r="8" fill={color} />
+        <path d="M 60 90 L 100 30 L 150 90" stroke={color} strokeWidth="4" fill="none" strokeLinejoin="round" />
+        <line x1="60" y1="90" x2="50" y2="105" stroke={color} strokeWidth="3" />
+        <line x1="150" y1="90" x2="160" y2="105" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    dips: (
+      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
+        <line x1="30" y1="60" x2="80" y2="60" stroke={color} strokeWidth="4" />
+        <line x1="120" y1="60" x2="170" y2="60" stroke={color} strokeWidth="4" />
+        <circle cx="100" cy="50" r="8" fill={color} />
+        <line x1="100" y1="58" x2="100" y2="115" stroke={color} strokeWidth="4" />
+        <line x1="80" y1="60" x2="100" y2="75" stroke={color} strokeWidth="3" />
+        <line x1="120" y1="60" x2="100" y2="75" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="115" x2="85" y2="145" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="115" x2="115" y2="145" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    jump_rope: (
+      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="140" width="200" height="3" fill={color} opacity="0.3" />
+        <circle cx="100" cy="40" r="9" fill={color} />
+        <line x1="100" y1="49" x2="100" y2="100" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="70" x2="70" y2="85" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="70" x2="130" y2="85" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="100" x2="92" y2="125" stroke={color} strokeWidth="3" />
+        <line x1="100" y1="100" x2="108" y2="125" stroke={color} strokeWidth="3" />
+        <path d="M 70 85 Q 30 120 40 140" stroke={color} strokeWidth="2" fill="none" opacity="0.6" />
+        <path d="M 130 85 Q 170 120 160 140" stroke={color} strokeWidth="2" fill="none" opacity="0.6" />
+      </svg>
+    ),
+    inverted_row: (
+      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
+        <line x1="40" y1="50" x2="160" y2="50" stroke={color} strokeWidth="4" />
+        <circle cx="60" cy="80" r="8" fill={color} />
+        <line x1="68" y1="80" x2="160" y2="95" stroke={color} strokeWidth="4" />
+        <line x1="80" y1="82" x2="85" y2="50" stroke={color} strokeWidth="3" />
+        <line x1="110" y1="85" x2="105" y2="50" stroke={color} strokeWidth="3" />
+        <line x1="160" y1="95" x2="165" y2="125" stroke={color} strokeWidth="3" />
+      </svg>
+    ),
+    pistol: (
+      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="125" width="200" height="3" fill={color} opacity="0.3" />
+        <circle cx="100" cy="30" r="8" fill={color} />
+        <line x1="100" y1="38" x2="100" y2="85" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="85" x2="70" y2="115" stroke={color} strokeWidth="4" />
+        <line x1="70" y1="115" x2="90" y2="125" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="85" x2="170" y2="90" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="55" x2="150" y2="65" stroke={color} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+    wgs: (
+      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
+        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
+        <circle cx="50" cy="50" r="8" fill={color} />
+        <line x1="58" y1="52" x2="100" y2="80" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="80" x2="85" y2="105" stroke={color} strokeWidth="4" />
+        <line x1="100" y1="80" x2="140" y2="105" stroke={color} strokeWidth="4" />
+        <line x1="50" y1="50" x2="50" y2="20" stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <line x1="70" y1="58" x2="95" y2="40" stroke={color} strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    ),
+  };
+  return illustrations[type] || <div />;
+};
+
+const dailyRoutine = {
+  subtitle: "Mantenimiento estructural, no entrenamiento. Idealmente antes del desayuno. Si saltas un día, no pierdes adaptación — pero el hábito diario es la clave.",
+  exercises: [
+    {
+      id: "dead_bug_daily",
+      illustration: "dead_bug",
+      name: "Dead bug",
+      reps: "2 series × 8 reps/lado",
+      duration: "~3 min",
+      why: "El único ejercicio de core con activación total del transverso abdominal sin compresión discal. Hacerlo a primera hora re-activa la musculatura profunda que estabiliza la lumbar durante todo el día.",
+      cue: "Lumbar pegada al suelo durante todo el movimiento. Si se despega: no estires más la pierna o brazo opuesto.",
+    },
+    {
+      id: "thoracic_daily",
+      illustration: "thoracic",
+      name: "Rotación torácica en cuadrupedia",
+      reps: "8 reps/lado",
+      duration: "~2 min",
+      why: "La columna torácica rígida es probablemente la causa raíz de muchas lesiones lumbares recurrentes. Si la torácica no rota, la lumbar compensa cada vez que giras el tronco.",
+      cue: "Una mano detrás de la cabeza. Rota el codo hacia el techo siguiendo el movimiento con los ojos. La cadera no se mueve.",
+    },
+    {
+      id: "bird_dog_daily",
+      illustration: "bird_dog",
+      name: "Bird-dog",
+      reps: "2 series × 6 reps/lado",
+      duration: "~2 min",
+      why: "Entrena la estabilización lumbar contralateral — el patrón que usas al caminar. Fortalece multífidos (los pequeños músculos profundos que protegen cada vértebra) sin cargar la columna.",
+      cue: "Extiende brazo y pierna opuestos despacio. La columna completamente quieta — imagina un vaso de agua sobre la espalda baja que no se debe volcar.",
+    },
+    {
+      id: "dead_hang_daily",
+      illustration: "dead_hang",
+      name: "Dead hang en barra",
+      reps: "2 × 30s (o 3 × 20s)",
+      duration: "~1 min",
+      why: "Descomprime los discos intervertebrales, alarga la cadena posterior, y fortalece el agarre. A los 70 años, poder colgarse 30 segundos predice fuertemente la independencia funcional.",
+      cue: "Hombros activos (no completamente relajados), escápulas ligeramente deprimidas. No te cuelgues 'muerto' de los hombros.",
+    },
+  ],
+};
+
+const days = [
+  {
+    id: "lunes",
+    label: "Lunes",
+    focus: "Empuje + Estabilidad lumbar",
+    duration: "~55 min",
+    philosophy: "Activar el core profundo antes de cualquier carga. La lumbar no trabaja sola — aprende a usar el glúteo y el transverso como escudo.",
+    warmup: [
+      { name: "Comba ritmo suave", duration: "3 min", note: "Activación cardiovascular progresiva." },
+      { name: "Cat-cow lento", duration: "10 reps", note: "Movilidad segmentaria lumbar. El movimiento más importante antes de cargar." },
+      { name: "Glute bridge isométrico", duration: "3×10s", note: "Activa glúteo antes de empuje. Lumbar neutra." },
+    ],
+    blocks: [
+      {
+        title: "Bloque A — Empuje",
+        type: "fuerza",
+        sets: "4 series · 90s descanso",
+        exercises: [
+          { illustration: "archer", name: "Push-up arquero", reps: "6–8 / lado", muscles: "Pectoral, tríceps, deltoides ant.", note: "Control total en la bajada (3s). Si sientes lumbar, revisa activación de glúteos y core.", risk: "low" },
+          { illustration: "pike", name: "Pike push-up con pies en barra baja", reps: "8–10", muscles: "Deltoides, trapecio superior, tríceps", note: "Cuerpo en V invertida. Sin hiperextensión lumbar.", risk: "low" },
+          { illustration: "dips", name: "Dip en paralelas", reps: "8–10", muscles: "Tríceps, pectoral inferior, deltoides ant.", note: "Bajar a 90° en codo. Inclinación máxima 20°.", risk: "low" },
+        ],
+      },
+      {
+        title: "Bloque B — Core lumbar-safe",
+        type: "fuerza",
+        sets: "3 series · 60s descanso",
+        exercises: [
+          { illustration: "dead_bug", name: "Dead bug lento (carga alta)", reps: "8 / lado", muscles: "Transverso, multífidos, psoas controlado", note: "Versión más lenta y controlada que la diaria. Lumbar pegada al suelo siempre.", risk: "low" },
+          { illustration: "glute_bridge", name: "Glute bridge con pausa 2s", reps: "12", muscles: "Glúteo mayor, isquios, core estabilizador", note: "No hiperextender en la cima — pelvis neutra.", risk: "low" },
+        ],
+      },
+      {
+        title: "Bloque C — Cardio zona 2",
+        type: "cardio",
+        sets: "Continuo 12 min",
+        exercises: [
+          { illustration: "jump_rope", name: "Comba ritmo conversacional", reps: "12 min", muscles: "Cardio aeróbico, gemelos, coordinación", note: "Puedes hablar con frases cortas pero te cuesta. Predictor #1 de longevidad cardiovascular.", risk: "low" },
+        ],
+      },
+    ],
+    cooldown: [
+      "Estiramiento de psoas en lunge (30s/lado)",
+      "Child's pose con brazos extendidos (60s)",
+    ],
+  },
+  {
+    id: "miercoles",
+    label: "Miércoles",
+    focus: "Tracción + Cadena posterior",
+    duration: "~55 min",
+    philosophy: "La cadena posterior (glúteo, isquios, dorsal, trapecio) es tu armadura lumbar. Entrenarla bien significa que la lumbar nunca tendrá que compensar sola.",
+    warmup: [
+      { name: "Comba ritmo suave", duration: "3 min", note: "Activación suave." },
+      { name: "Hip hinge con palo", duration: "10 reps", note: "Patrón de bisagra de cadera sin carga." },
+      { name: "Scapular pull-up en barra", duration: "10 reps", note: "Solo escápulas arriba/abajo sin doblar codo. Activa trapecio inferior." },
+    ],
+    blocks: [
+      {
+        title: "Bloque A — Tracción",
+        type: "fuerza",
+        sets: "4 series · 90s descanso",
+        exercises: [
+          { illustration: "pullup", name: "Pull-up agarre prono", reps: "6–8", muscles: "Dorsal ancho, bíceps, romboides, trapecio inf.", note: "Inicia retrayendo escápulas, no flexionando codo. Codos hacia caderas al final. Sin balanceo.", risk: "low" },
+          { illustration: "pullup", name: "Chin-up agarre supino", reps: "6–8", muscles: "Dorsal, bíceps largo, pectoral clavicular", note: "Alterna con pull-up para trabajar distintos ángulos.", risk: "low" },
+          { illustration: "inverted_row", name: "Inverted row en barra baja", reps: "10–12", muscles: "Trapecio medio, romboides, deltoides post.", note: "Cuerpo rígido como tabla. Pecho toca la barra.", risk: "low" },
+        ],
+      },
+      {
+        title: "Bloque B — Cadena posterior",
+        type: "fuerza",
+        sets: "3 series · 90s descanso",
+        exercises: [
+          { illustration: "nordic", name: "Nordic curl asistido (negativo)", reps: "4–6 reps", muscles: "Isquios, glúteo, core estabilizador", note: "Pies bloqueados bajo barra baja. Cuerpo recto desde rodillas. Bajada lo más lenta posible. Empuja con manos para volver arriba. Cero estrés lumbar y máximo trabajo de isquios.", risk: "low", riskNote: "Si es demasiado duro: empieza apoyando manos en barra elevada para reducir carga." },
+          { illustration: "bulgarian", name: "Bulgarian split squat", reps: "8 / pierna", muscles: "Cuádriceps, glúteo, isquios", note: "Pie trasero en barra baja. Torso ligeramente inclinado — activa más glúteo y reduce estrés lumbar.", risk: "low" },
+        ],
+      },
+      {
+        title: "Bloque C — HIIT comba moderado",
+        type: "cardio",
+        sets: "5 rondas",
+        exercises: [
+          { illustration: "jump_rope", name: "Comba 30s ON / 30s OFF × 5", reps: "5 min", muscles: "Cardio, gemelos, coordinación", note: "Intervalos moderados. No máxima intensidad tras isquios y core cargados.", risk: "low" },
+        ],
+      },
+    ],
+    cooldown: [
+      "Isquios tumbado con toalla (30s/pierna)",
+      "Piriforme en 90/90 en suelo (30s/lado)",
+      "Dead hang en barra (2 × 30s)",
+    ],
+  },
+  {
+    id: "viernes",
+    label: "Viernes",
+    focus: "Full Body + Movilidad activa",
+    duration: "~55 min",
+    philosophy: "El viernes integra todo y dedica tiempo real a la movilidad. La movilidad activa (no estiramientos pasivos) construye articulaciones resilientes.",
+    warmup: [
+      { name: "Comba ritmo variable", duration: "3 min", note: "Calentamiento más completo que otros días." },
+      { name: "World's greatest stretch", duration: "4 reps/lado", note: "Cadera, dorsal, hombro, torácica. Hazlo despacio." },
+      { name: "Squat profundo con pausa", duration: "10 reps", note: "Movilidad tobillo y cadera. Talones en el suelo." },
+    ],
+    blocks: [
+      {
+        title: "Bloque A — Fuerza integrada",
+        type: "fuerza",
+        sets: "3 series · 90s descanso",
+        exercises: [
+          { illustration: "pullup", name: "Pull-up + knee raise a 90°", reps: "6–8", muscles: "Dorsal, core hip flexor, serrato", note: "Rodillas solo a 90° (no al pecho) para evitar compresión lumbar.", risk: "medium", riskNote: "Si tienes tensión lumbar ese día: haz pull-ups sin knee raise." },
+          { illustration: "archer", name: "Push-up con palmada controlada", reps: "6", muscles: "Pectoral, tríceps, coordinación neuromuscular", note: "Para mantener reactividad neuromuscular. Aterrizaje suave.", risk: "low" },
+          { illustration: "pistol", name: "Pistol squat asistido en barra", reps: "5 / pierna", muscles: "Cuádriceps, glúteo, tobillo, equilibrio", note: "Agárrate a la barra con una mano. La movilidad que requiere es exactamente la que necesitas para los 60.", risk: "low" },
+        ],
+      },
+      {
+        title: "Bloque B — Movilidad activa",
+        type: "movilidad",
+        sets: "2 rondas · 45s descanso",
+        exercises: [
+          { illustration: "thoracic", name: "Rotación torácica cuadrupedia (carga)", reps: "10 / lado", muscles: "Columna torácica, intercostales, serrato", note: "Versión más amplia y lenta que la diaria.", risk: "low" },
+          { illustration: "wgs", name: "World's greatest stretch con pausa", reps: "8 reps lentas", muscles: "Cadera, dorsal, torácica, piriforme", note: "Pausa 3s en posición de rotación superior.", risk: "low" },
+        ],
+      },
+      {
+        title: "Bloque C — Cardio final zona 2",
+        type: "cardio",
+        sets: "Continuo 10 min",
+        exercises: [
+          { illustration: "jump_rope", name: "Comba ritmo conversacional", reps: "10 min", muscles: "Cardio aeróbico base", note: "Termina siempre en zona 2. 30+ min/semana acumulados = umbral longevidad.", risk: "low" },
+        ],
+      },
+    ],
+    cooldown: [
+      "Child's pose con rotación lateral (30s/lado)",
+      "Respiración diafragmática tumbado 3 min",
+    ],
+  },
+];
+
+const rationaleNotes = [
+  {
+    title: "Por qué estos 4 diarios y no otros",
+    text: "Los únicos ejercicios que cumplen tres criterios: (1) no acumulan fatiga real, (2) atacan directamente las causas de tu historial lumbar, y (3) tienen evidencia sólida para longevidad estructural.",
+  },
+  {
+    title: "Por qué siguen siendo solo 3 días de entrenamiento",
+    text: "La adaptación a la carga de fuerza ocurre en 48–72h. Entrenar diario con fuerza acumula fatiga tendinosa y neural, precisamente el mecanismo que acumula lesiones recurrentes.",
+  },
+  {
+    title: "Por qué la rutina diaria va PRIMERO en el día",
+    text: "Hacer dead bug + bird-dog antes de cualquier actividad reprograma el patrón de activación: el transverso se enciende primero, no la lumbar. Este orden neuromuscular se mantiene durante horas.",
+  },
+];
+
+const riskColors = { low: ACCENT, medium: WARN, high: DANGER };
+const riskLabels = { low: "Seguro", medium: "Precaución", high: "Riesgo" };
+
+function ExerciseCard({ exercise, typeColor }) {
+  return (
+    <div style={{ padding: "16px 18px", borderBottom: "1px solid #f0ede6" }}>
+      <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+        <div style={{
+          width: 72, height: 72, background: "#f5f2eb", borderRadius: 6, flexShrink: 0,
+          padding: 8, display: "flex", alignItems: "center", justifyContent: "center",
+          border: "1px solid #e8e4dc",
+        }}>
+          <ExerciseIllustration type={exercise.illustration} />
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 14, color: "#1a1a1a", fontWeight: 500 }}>{exercise.name}</span>
+              {exercise.risk && (
+                <span style={{
+                  fontFamily: "'Courier New', monospace", fontSize: 9, padding: "1px 6px",
+                  border: `1px solid ${riskColors[exercise.risk]}`, color: "#666",
+                  background: `${riskColors[exercise.risk]}33`, borderRadius: 2, letterSpacing: "0.1em",
+                }}>{riskLabels[exercise.risk]}</span>
+              )}
+            </div>
+            <span style={{ fontFamily: "'Courier New', monospace", fontSize: 12, color: typeColor, whiteSpace: "nowrap" }}>
+              {exercise.reps}
+            </span>
+          </div>
+          <div style={{ fontSize: 11, color: "#999", marginBottom: 6 }}>{exercise.muscles}</div>
+          <div style={{ fontSize: 12, color: "#555", lineHeight: 1.55, fontStyle: "italic" }}>{exercise.note}</div>
+          {exercise.riskNote && (
+            <div style={{
+              marginTop: 6, padding: "6px 10px", background: "#fff8f0",
+              border: `1px solid ${WARN}`, borderRadius: 3, fontSize: 11,
+              color: "#b06020", lineHeight: 1.5,
+            }}>⚠️ {exercise.riskNote}</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [activeTab, setActiveTab] = useState("diaria");
+  const [openBlock, setOpenBlock] = useState(null);
+
+  const isDaily = activeTab === "diaria";
+  const day = days.find(d => d.id === activeTab);
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#f5f2eb" }}>
+      <div style={{ background: "#1a1a1a", color: "#f5f2eb", padding: "44px 28px 32px", paddingTop: "max(44px, env(safe-area-inset-top))" }}>
+        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+          <div style={{
+            fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.3em",
+            color: "#666", marginBottom: 14, textTransform: "uppercase",
+          }}>Calistenia · Longevidad · 31 años · v3</div>
+          <h1 style={{
+            fontSize: "clamp(26px, 5vw, 44px)", fontWeight: 400, lineHeight: 1.15, margin: "0 0 12px",
+          }}>
+            Entrenamiento para<br />
+            <em style={{ color: ACCENT }}>los próximos 40 años</em>
+          </h1>
+          <p style={{ fontSize: 13, color: "#888", lineHeight: 1.7, margin: 0, maxWidth: 520 }}>
+            Rutina diaria de mantenimiento (8 min) + 3 sesiones de entrenamiento L/X/V.
+          </p>
+        </div>
+      </div>
+
+      <div style={{
+        background: "#edeae2", borderBottom: "1px solid #d5d0c5",
+        position: "sticky", top: 0, zIndex: 10,
+      }}>
+        <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", padding: "0 8px", overflowX: "auto" }}>
+          {[
+            { id: "diaria", label: "Diaria", sub: "365 días" },
+            ...days.map(d => ({ id: d.id, label: d.label, sub: d.focus.split(" + ")[0] })),
+          ].map(t => (
+            <button
+              key={t.id}
+              onClick={() => { setActiveTab(t.id); setOpenBlock(null); }}
+              style={{
+                flex: 1, minWidth: 80, padding: "14px 8px 12px", background: "none", border: "none",
+                borderBottom: activeTab === t.id ? (t.id === "diaria" ? `3px solid ${DAILY}` : `3px solid #1a1a1a`) : "3px solid transparent",
+                cursor: "pointer", textAlign: "center",
+              }}
+            >
+              <div style={{
+                fontFamily: "'Courier New', monospace", fontSize: 11,
+                fontWeight: activeTab === t.id ? 700 : 400,
+                color: activeTab === t.id ? "#1a1a1a" : "#999",
+                letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 2,
+              }}>{t.label}</div>
+              <div style={{ fontSize: 9, color: activeTab === t.id ? "#555" : "#bbb", fontStyle: "italic" }}>{t.sub}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 720, margin: "0 auto", padding: "28px 24px 56px", paddingBottom: "max(56px, env(safe-area-inset-bottom))" }}>
+        {isDaily ? (
+          <>
+            <div style={{
+              background: "#1a1a1a", color: "#f5f2eb", borderRadius: 6,
+              padding: "20px 22px", marginBottom: 24, borderLeft: `4px solid ${DAILY}`,
+            }}>
+              <div style={{
+                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
+                color: DAILY, marginBottom: 6, textTransform: "uppercase",
+              }}>Rutina diaria · 8 minutos · mañana</div>
+              <div style={{ fontSize: 15, color: "#ccc", fontStyle: "italic", lineHeight: 1.6 }}>
+                {dailyRoutine.subtitle}
+              </div>
+            </div>
+
+            {dailyRoutine.exercises.map((ex, i) => (
+              <div key={ex.id} style={{
+                background: "white", border: "1px solid #ddd", borderRadius: 8,
+                padding: "18px 20px", marginBottom: 14,
+              }}>
+                <div style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: 10 }}>
+                  <div style={{
+                    width: 90, height: 90, background: "#f5f2eb", borderRadius: 8, flexShrink: 0,
+                    padding: 10, display: "flex", alignItems: "center", justifyContent: "center",
+                    border: `1px solid ${DAILY}55`,
+                  }}>
+                    <ExerciseIllustration type={ex.illustration} color="#2a3a4a" />
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{
+                      fontFamily: "'Courier New', monospace", fontSize: 9, color: "#999",
+                      letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 3,
+                    }}>#{i + 1} · {ex.duration}</div>
+                    <div style={{ fontSize: 17, fontWeight: 500, color: "#1a1a1a", marginBottom: 4 }}>{ex.name}</div>
+                    <div style={{
+                      display: "inline-block", fontFamily: "'Courier New', monospace", fontSize: 12,
+                      color: "#555", background: `${DAILY}33`, padding: "2px 8px", borderRadius: 3,
+                    }}>{ex.reps}</div>
+                  </div>
+                </div>
+                <div style={{
+                  fontSize: 13, color: "#555", lineHeight: 1.65, marginBottom: 10,
+                  paddingTop: 10, borderTop: "1px solid #f0ede6",
+                }}>
+                  <span style={{
+                    fontFamily: "'Courier New', monospace", fontSize: 10, color: "#999",
+                    letterSpacing: "0.15em", textTransform: "uppercase", display: "block", marginBottom: 4,
+                  }}>Por qué</span>
+                  {ex.why}
+                </div>
+                <div style={{
+                  fontSize: 12, color: "#1a1a1a", lineHeight: 1.6,
+                  padding: "8px 12px", background: "#f5f2eb",
+                  borderLeft: `3px solid ${DAILY}`, borderRadius: 3,
+                }}>
+                  <strong style={{ fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.15em" }}>CUE · </strong>
+                  {ex.cue}
+                </div>
+              </div>
+            ))}
+
+            <div style={{ marginTop: 28 }}>
+              <div style={{
+                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
+                color: "#888", textTransform: "uppercase", marginBottom: 14,
+              }}>Justificación</div>
+              {rationaleNotes.map((r, i) => (
+                <div key={i} style={{
+                  marginBottom: 12, padding: "14px 18px", background: "white",
+                  border: "1px solid #ddd", borderRadius: 6, borderLeft: `3px solid ${ACCENT}`,
+                }}>
+                  <div style={{ fontSize: 13, color: "#1a1a1a", fontWeight: 500, marginBottom: 4 }}>{r.title}</div>
+                  <div style={{ fontSize: 12, color: "#666", lineHeight: 1.6 }}>{r.text}</div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={{
+              background: "#1a1a1a", color: "#f5f2eb", borderRadius: 6,
+              padding: "18px 22px", marginBottom: 24,
+            }}>
+              <div style={{
+                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
+                color: "#888", marginBottom: 6, textTransform: "uppercase",
+              }}>{day.focus} · {day.duration}</div>
+              <p style={{ fontSize: 13, color: "#ccc", lineHeight: 1.7, margin: 0, fontStyle: "italic" }}>
+                {day.philosophy}
+              </p>
+            </div>
+
+            <section style={{ marginBottom: 24 }}>
+              <div style={{
+                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
+                color: "#888", textTransform: "uppercase", marginBottom: 10,
+              }}>Calentamiento</div>
+              <div style={{ background: "white", border: "1px solid #ddd", borderRadius: 6, overflow: "hidden" }}>
+                {day.warmup.map((w, i) => (
+                  <div key={i} style={{
+                    padding: "12px 18px",
+                    borderBottom: i < day.warmup.length - 1 ? "1px solid #f0ede6" : "none",
+                    display: "grid", gridTemplateColumns: "1fr auto", gap: 12,
+                  }}>
+                    <div>
+                      <div style={{ fontSize: 13, color: "#1a1a1a", marginBottom: 2 }}>{w.name}</div>
+                      <div style={{ fontSize: 11, color: "#999", fontStyle: "italic" }}>{w.note}</div>
+                    </div>
+                    <div style={{ fontFamily: "'Courier New', monospace", fontSize: 11, color: "#555" }}>{w.duration}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {day.blocks.map((block, bi) => {
+              const isOpen = openBlock === bi;
+              const typeColor = block.type === "cardio" ? "#E07050" : block.type === "movilidad" ? "#7050C0" : "#1a1a1a";
+              return (
+                <section key={bi} style={{ marginBottom: 16 }}>
+                  <button
+                    onClick={() => setOpenBlock(isOpen ? null : bi)}
+                    style={{
+                      width: "100%",
+                      background: isOpen ? "#1a1a1a" : "white",
+                      color: isOpen ? "#f5f2eb" : "#1a1a1a",
+                      border: "1px solid #ddd",
+                      borderRadius: isOpen ? "6px 6px 0 0" : 6,
+                      padding: "14px 18px", cursor: "pointer",
+                      display: "flex", alignItems: "center", justifyContent: "space-between",
+                      textAlign: "left",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span style={{
+                        fontFamily: "'Courier New', monospace", fontSize: 9, letterSpacing: "0.15em",
+                        textTransform: "uppercase", color: typeColor,
+                        border: `1px solid ${typeColor}`, padding: "2px 7px", borderRadius: 2,
+                      }}>{block.type}</span>
+                      <span style={{ fontSize: 14 }}>{block.title}</span>
+                    </div>
+                    <span style={{ fontSize: 16, fontFamily: "monospace" }}>{isOpen ? "−" : "+"}</span>
+                  </button>
+
+                  {isOpen && (
+                    <div style={{
+                      border: "1px solid #1a1a1a", borderTop: "none",
+                      borderRadius: "0 0 6px 6px", overflow: "hidden", background: "white",
+                    }}>
+                      <div style={{
+                        padding: "8px 18px", background: "#f5f2eb",
+                        borderBottom: "1px solid #e8e4dc",
+                        fontFamily: "'Courier New', monospace", fontSize: 11, color: "#888",
+                      }}>{block.sets}</div>
+                      {block.exercises.map((ex, ei) => (
+                        <ExerciseCard key={ei} exercise={ex} typeColor={typeColor} />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+
+            <section style={{ marginBottom: 32 }}>
+              <div style={{
+                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
+                color: "#888", textTransform: "uppercase", marginBottom: 10,
+              }}>Vuelta a la calma</div>
+              <div style={{ background: "white", border: "1px solid #ddd", borderRadius: 6, overflow: "hidden" }}>
+                {day.cooldown.map((c, i) => (
+                  <div key={i} style={{
+                    padding: "10px 18px",
+                    borderBottom: i < day.cooldown.length - 1 ? "1px solid #f0ede6" : "none",
+                    fontSize: 12, color: "#555", fontStyle: "italic",
+                    display: "flex", gap: 8,
+                  }}>
+                    <span style={{ color: "#bbb" }}>—</span>{c}
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
