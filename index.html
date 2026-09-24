@@ -5,697 +5,864 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1a1a1a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Rutina" />
 <title>Rutina · Longevidad</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231a1a1a'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23C8F5A0'%3E◐%3C/text%3E%3C/svg%3E" />
 <style>
+  :root {
+    --bg: #f5f2eb; --bg2: #edeae2; --card: #ffffff; --ink: #1a1a1a; --text: #555; --muted: #999;
+    --line: #e8e4dc; --line2: #ddd; --accent: #C8F5A0; --warn: #F5C8A0; --daily: #A0D8F5;
+    --far: #b9b3a6; --hl: #3d7a1e; --hlf: #a9cf8c; --prop: #8a8478; --floor: #cfc9bc;
+    --mono: 'Courier New', ui-monospace, monospace;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: #f5f2eb;
+    background: var(--bg); color: var(--ink);
     font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-    color: #1a1a1a;
     -webkit-font-smoothing: antialiased;
   }
-  button { font-family: inherit; }
-  /* Scrollbar hidden on mobile */
+  button { font-family: inherit; color: inherit; }
   ::-webkit-scrollbar { display: none; }
+  .mono { font-family: var(--mono); }
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  header.top { background: #1a1a1a; color: #f5f2eb; padding: max(40px, env(safe-area-inset-top)) 20px 28px; }
+  .kicker { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: #777; text-transform: uppercase; margin-bottom: 12px; }
+  h1 { font-size: clamp(26px, 6vw, 44px); font-weight: 400; line-height: 1.15; margin: 0 0 12px; }
+  h1 em { color: var(--accent); }
+  .lead { font-size: 13px; color: #999; line-height: 1.7; margin: 0; max-width: 540px; }
+
+  nav.tabs { background: var(--bg2); border-bottom: 1px solid #d5d0c5; position: sticky; top: 0; z-index: 10; }
+  nav.tabs .wrap { display: flex; padding: 0 4px; overflow-x: auto; }
+  nav.tabs button { flex: 1; min-width: 76px; padding: 13px 6px 11px; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; text-align: center; }
+  nav.tabs button.on { border-bottom-color: var(--ink); }
+  nav.tabs button.on.daily { border-bottom-color: var(--daily); }
+  nav.tabs .t1 { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #999; margin-bottom: 2px; }
+  nav.tabs .on .t1 { color: var(--ink); font-weight: 700; }
+  nav.tabs .t2 { font-size: 9.5px; color: #bbb; font-style: italic; }
+  nav.tabs .on .t2 { color: #555; }
+
+  main { padding: 24px 16px max(56px, env(safe-area-inset-bottom)); }
+  .intro { background: #1a1a1a; color: #f5f2eb; border-radius: 6px; padding: 18px 20px; margin-bottom: 22px; }
+  .intro.daily { border-left: 4px solid var(--daily); }
+  .intro .kicker { margin-bottom: 6px; color: #888; }
+  .intro.daily .kicker { color: var(--daily); }
+  .intro p { font-size: 14px; color: #ccc; line-height: 1.65; margin: 0; font-style: italic; }
+
+  .label { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: #888; text-transform: uppercase; margin: 0 0 10px; }
+  .box { background: var(--card); border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+  section { margin-bottom: 22px; }
+
+  /* animation holder */
+  .anim { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; aspect-ratio: 24 / 17; width: 100%; position: relative; cursor: pointer; overflow: hidden; }
+  .anim svg { width: 100%; height: 100%; display: block; }
+  .anim .pz { position: absolute; right: 6px; bottom: 5px; font-family: var(--mono); font-size: 9px; color: #aaa; letter-spacing: .1em; pointer-events: none; }
+  .anim.paused .pz::after { content: "PAUSA"; }
+  .anim.view::before { content: attr(data-view); position: absolute; left: 7px; top: 5px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .15em; color: #aaa; text-transform: uppercase; }
+
+  .ex { display: grid; grid-template-columns: minmax(128px, 42%) 1fr; gap: 14px; padding: 16px; border-bottom: 1px solid #f0ede6; align-items: start; }
+  .ex:last-child { border-bottom: none; }
+  .ex.big { grid-template-columns: 1fr; }
+  .ex-name { font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+  .ex-reps { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 3px; background: #f0ede6; margin: 2px 0 6px; }
+  .ex-mus { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .ex-note { font-size: 12.5px; color: var(--text); line-height: 1.55; font-style: italic; }
+  .tag { font-family: var(--mono); font-size: 9px; padding: 1px 6px; border-radius: 2px; letter-spacing: .1em; margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
+  .tag.low { border: 1px solid var(--accent); background: #C8F5A033; color: #5a6a50; }
+  .tag.medium { border: 1px solid var(--warn); background: #F5C8A033; color: #8a6040; }
+  .tag.new { border: 1px solid #1a1a1a; background: #1a1a1a; color: var(--accent); }
+  .risk { margin-top: 8px; padding: 6px 10px; background: #fff8f0; border: 1px solid var(--warn); border-radius: 3px; font-size: 11.5px; color: #a05a1c; line-height: 1.5; }
+  .prog { margin-top: 8px; padding: 6px 10px; background: #f3f8ee; border: 1px solid #d6ebc4; border-radius: 3px; font-size: 11.5px; color: #4a6a34; line-height: 1.5; }
+
+  .daily-card { background: var(--card); border: 1px solid var(--line2); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+  .daily-card .top { display: grid; grid-template-columns: minmax(128px, 44%) 1fr; gap: 14px; align-items: start; }
+  .daily-card.big .top { grid-template-columns: 1fr; }
+  .daily-card .anim { border-color: #A0D8F555; }
+  .num { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 3px; }
+  .why { font-size: 13px; color: var(--text); line-height: 1.65; margin: 12px 0 10px; padding-top: 10px; border-top: 1px solid #f0ede6; }
+  .why b { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: 4px; font-weight: 400; }
+  .cue { font-size: 12.5px; line-height: 1.6; padding: 8px 12px; background: var(--bg); border-left: 3px solid var(--daily); border-radius: 3px; }
+  .cue b { font-family: var(--mono); font-size: 10px; letter-spacing: .15em; }
+
+  .row { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0ede6; align-items: center; }
+  .row:last-child { border-bottom: none; }
+  .row .anim { border-radius: 6px; }
+  .row.big { grid-template-columns: 1fr; }
+  .row .nm { font-size: 13.5px; margin-bottom: 2px; }
+  .row .nt { font-size: 11.5px; color: var(--muted); font-style: italic; line-height: 1.45; }
+  .row .dz { font-family: var(--mono); font-size: 11px; color: var(--text); white-space: nowrap; }
+
+  .blk { margin-bottom: 14px; }
+  .blk-h { width: 100%; background: var(--card); border: 1px solid var(--line2); border-radius: 6px; padding: 13px 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; text-align: left; }
+  .blk.open .ty-fuerza { color: var(--accent); }
+  .blk.open .ty-cardio { color: #F0957A; }
+  .blk.open .ty-movilidad { color: #B9A5F0; }
+  .blk.open .blk-h { background: #1a1a1a; color: #f5f2eb; border-color: #1a1a1a; border-radius: 6px 6px 0 0; }
+  .blk-h .ty { color: var(--c); font-family: var(--mono); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; border: 1px solid currentColor; margin-right: 10px; }
+  .blk-h .tt { font-size: 14px; }
+  .blk-h .pm { font-family: monospace; font-size: 16px; }
+  .blk-b { display: none; border: 1px solid #1a1a1a; border-top: none; border-radius: 0 0 6px 6px; overflow: hidden; background: var(--card); }
+  .blk.open .blk-b { display: block; }
+  .blk-sets { padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: #888; }
+
+  .note { margin-bottom: 12px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line2); border-radius: 6px; border-left: 3px solid var(--accent); }
+  .note .h { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+  .note .b { font-size: 12.5px; color: #666; line-height: 1.6; }
+  .changes { background: var(--card); border: 1px solid var(--line2); border-left: 3px solid #1a1a1a; border-radius: 6px; margin-bottom: 22px; }
+  .changes summary { padding: 13px 16px; cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .15em; text-transform: uppercase; list-style: none; display: flex; justify-content: space-between; }
+  .changes summary::-webkit-details-marker { display: none; }
+  .changes[open] summary .pm::after { content: "−"; }
+  .changes summary .pm::after { content: "+"; }
+  .changes ul { margin: 0; padding: 0 16px 14px 32px; font-size: 12.5px; line-height: 1.6; color: #555; }
+  .changes li { margin-bottom: 6px; }
+  .hint { font-family: var(--mono); font-size: 10px; color: #aaa; text-align: center; margin: -8px 0 18px; letter-spacing: .08em; }
+
+  @media (max-width: 420px) {
+    .ex, .daily-card .top { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 84px 1fr; }
+    .row .dz { grid-column: 2; }
+  }
+  /* debug contact sheet */
+  .dbg { display: grid; grid-template-columns: 110px repeat(6, 1fr); gap: 4px; padding: 8px; font: 11px var(--mono); }
+  .dbg .anim { cursor: default; }
 </style>
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-<div id="root"></div>
+<div id="app"></div>
 
-<script type="text/babel">
-const { useState } = React;
+<script>
+/* =====================================================================
+   MOTOR DE ANIMACIÓN
+   Figura 2D con cinemática directa + IK de 2 huesos. Ángulos en grados:
+   0 = arriba, 90 = derecha (hacia donde mira la figura), 180 = abajo.
+   ===================================================================== */
+const K = { T: 44, N: 7, R: 9, UA: 26, FA: 23, TH: 38, SH: 36, FT: 10 };
+const D2R = Math.PI / 180;
+const dv = a => [Math.sin(a * D2R), -Math.cos(a * D2R)];
+const angOf = (dx, dy) => Math.atan2(dx, -dy) / D2R;
+const add = (p, v, s) => [p[0] + v[0] * s, p[1] + v[1] * s];
+const lerp = (a, b, s) => a + (b - a) * s;
+const lerpAng = (a, b, s) => { const d = ((b - a) % 360 + 540) % 360 - 180; return a + d * s; };
+const ease = s => 0.5 - 0.5 * Math.cos(Math.PI * s);
+const HINT = { f: [1, 0], b: [-1, 0], u: [0, -1], d: [0, 1] };
 
-const ACCENT = "#C8F5A0";
-const WARN = "#F5C8A0";
-const DANGER = "#F5A0A0";
-const DAILY = "#A0D8F5";
+function ik(root, tgt, a, b, k) {
+  const dx = tgt[0] - root[0], dy = tgt[1] - root[1];
+  const d = Math.hypot(dx, dy);
+  const base = angOf(dx, dy);
+  const dc = Math.min(Math.max(d, Math.abs(a - b) + 0.01), a + b - 0.01);
+  const off = Math.acos(Math.min(1, Math.max(-1, (a * a + dc * dc - b * b) / (2 * a * dc)))) / D2R;
+  const hv = HINT[k] || HINT.f;
+  let best = null;
+  for (const s of [1, -1]) {
+    const ua = base + s * off;
+    const j = add(root, dv(ua), a);
+    const la = angOf(tgt[0] - j[0], tgt[1] - j[1]);
+    const score = (j[0] - root[0]) * hv[0] + (j[1] - root[1]) * hv[1];
+    if (!best || score > best.score) best = { ua, la, score };
+  }
+  return [best.ua, best.la];
+}
+const limbAng = (spec, root, a, b) => Array.isArray(spec) ? spec : ik(root, spec.t, a, b, spec.k);
 
-const ExerciseIllustration = ({ type, color = "#1a1a1a" }) => {
-  const illustrations = {
-    dead_bug: (
-      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="95" width="200" height="3" fill={color} opacity="0.3" />
-        <path d="M 40 95 Q 100 85 160 95" stroke={color} strokeWidth="3" fill="none" />
-        <circle cx="35" cy="90" r="8" fill={color} />
-        <line x1="60" y1="90" x2="60" y2="50" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="80" y1="88" x2="90" y2="45" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="120" y1="92" x2="145" y2="60" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="140" y1="93" x2="170" y2="75" stroke={color} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    ),
-    bird_dog: (
-      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
-        <line x1="60" y1="60" x2="140" y2="60" stroke={color} strokeWidth="4" strokeLinecap="round" />
-        <circle cx="55" cy="55" r="8" fill={color} />
-        <line x1="60" y1="60" x2="60" y2="105" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="60" x2="100" y2="105" stroke={color} strokeWidth="3" />
-        <line x1="55" y1="60" x2="30" y2="30" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="140" y1="60" x2="175" y2="45" stroke={color} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    ),
-    dead_hang: (
-      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
-        <line x1="20" y1="25" x2="180" y2="25" stroke={color} strokeWidth="4" />
-        <line x1="95" y1="25" x2="95" y2="40" stroke={color} strokeWidth="3" />
-        <line x1="105" y1="25" x2="105" y2="40" stroke={color} strokeWidth="3" />
-        <circle cx="100" cy="50" r="10" fill={color} />
-        <line x1="100" y1="60" x2="100" y2="115" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="115" x2="88" y2="145" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="115" x2="112" y2="145" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    thoracic: (
-      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
-        <line x1="50" y1="70" x2="130" y2="70" stroke={color} strokeWidth="4" strokeLinecap="round" />
-        <circle cx="45" cy="65" r="7" fill={color} />
-        <line x1="55" y1="70" x2="55" y2="105" stroke={color} strokeWidth="3" />
-        <line x1="90" y1="70" x2="90" y2="105" stroke={color} strokeWidth="3" />
-        <line x1="115" y1="70" x2="115" y2="105" stroke={color} strokeWidth="3" />
-        <path d="M 130 70 Q 160 40 170 20" stroke={color} strokeWidth="3" fill="none" strokeLinecap="round" />
-        <circle cx="170" cy="20" r="4" fill={color} />
-      </svg>
-    ),
-    archer: (
-      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="100" width="200" height="3" fill={color} opacity="0.3" />
-        <circle cx="100" cy="35" r="8" fill={color} />
-        <line x1="100" y1="43" x2="100" y2="85" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="85" x2="70" y2="100" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="85" x2="130" y2="100" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="55" x2="40" y2="90" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="100" y1="55" x2="155" y2="75" stroke={color} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    ),
-    pullup: (
-      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
-        <line x1="20" y1="25" x2="180" y2="25" stroke={color} strokeWidth="4" />
-        <line x1="80" y1="25" x2="80" y2="50" stroke={color} strokeWidth="3" />
-        <line x1="120" y1="25" x2="120" y2="50" stroke={color} strokeWidth="3" />
-        <circle cx="100" cy="55" r="9" fill={color} />
-        <line x1="80" y1="50" x2="100" y2="70" stroke={color} strokeWidth="3" />
-        <line x1="120" y1="50" x2="100" y2="70" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="64" x2="100" y2="115" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="115" x2="85" y2="145" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="115" x2="115" y2="145" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    bulgarian: (
-      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="125" width="200" height="3" fill={color} opacity="0.3" />
-        <rect x="140" y="85" width="40" height="5" fill={color} opacity="0.5" />
-        <circle cx="80" cy="30" r="8" fill={color} />
-        <line x1="80" y1="38" x2="80" y2="85" stroke={color} strokeWidth="4" />
-        <line x1="80" y1="85" x2="75" y2="125" stroke={color} strokeWidth="4" />
-        <line x1="80" y1="85" x2="150" y2="100" stroke={color} strokeWidth="4" />
-        <line x1="150" y1="100" x2="160" y2="88" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    nordic: (
-      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="125" width="200" height="3" fill={color} opacity="0.3" />
-        <rect x="20" y="118" width="35" height="6" rx="2" fill={color} opacity="0.5" />
-        <circle cx="160" cy="60" r="8" fill={color} />
-        <line x1="155" y1="65" x2="80" y2="105" stroke={color} strokeWidth="4" />
-        <line x1="80" y1="105" x2="40" y2="120" stroke={color} strokeWidth="4" />
-        <line x1="160" y1="60" x2="180" y2="80" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="155" y1="65" x2="135" y2="85" stroke={color} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    ),
-    glute_bridge: (
-      <svg viewBox="0 0 200 100" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="88" width="200" height="3" fill={color} opacity="0.3" />
-        <circle cx="30" cy="80" r="8" fill={color} />
-        <path d="M 38 78 Q 90 35 140 70" stroke={color} strokeWidth="4" fill="none" />
-        <line x1="140" y1="70" x2="150" y2="88" stroke={color} strokeWidth="3" />
-        <line x1="140" y1="70" x2="170" y2="88" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    pike: (
-      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
-        <circle cx="60" cy="90" r="8" fill={color} />
-        <path d="M 60 90 L 100 30 L 150 90" stroke={color} strokeWidth="4" fill="none" strokeLinejoin="round" />
-        <line x1="60" y1="90" x2="50" y2="105" stroke={color} strokeWidth="3" />
-        <line x1="150" y1="90" x2="160" y2="105" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    dips: (
-      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
-        <line x1="30" y1="60" x2="80" y2="60" stroke={color} strokeWidth="4" />
-        <line x1="120" y1="60" x2="170" y2="60" stroke={color} strokeWidth="4" />
-        <circle cx="100" cy="50" r="8" fill={color} />
-        <line x1="100" y1="58" x2="100" y2="115" stroke={color} strokeWidth="4" />
-        <line x1="80" y1="60" x2="100" y2="75" stroke={color} strokeWidth="3" />
-        <line x1="120" y1="60" x2="100" y2="75" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="115" x2="85" y2="145" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="115" x2="115" y2="145" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    jump_rope: (
-      <svg viewBox="0 0 200 160" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="140" width="200" height="3" fill={color} opacity="0.3" />
-        <circle cx="100" cy="40" r="9" fill={color} />
-        <line x1="100" y1="49" x2="100" y2="100" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="70" x2="70" y2="85" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="70" x2="130" y2="85" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="100" x2="92" y2="125" stroke={color} strokeWidth="3" />
-        <line x1="100" y1="100" x2="108" y2="125" stroke={color} strokeWidth="3" />
-        <path d="M 70 85 Q 30 120 40 140" stroke={color} strokeWidth="2" fill="none" opacity="0.6" />
-        <path d="M 130 85 Q 170 120 160 140" stroke={color} strokeWidth="2" fill="none" opacity="0.6" />
-      </svg>
-    ),
-    inverted_row: (
-      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
-        <line x1="40" y1="50" x2="160" y2="50" stroke={color} strokeWidth="4" />
-        <circle cx="60" cy="80" r="8" fill={color} />
-        <line x1="68" y1="80" x2="160" y2="95" stroke={color} strokeWidth="4" />
-        <line x1="80" y1="82" x2="85" y2="50" stroke={color} strokeWidth="3" />
-        <line x1="110" y1="85" x2="105" y2="50" stroke={color} strokeWidth="3" />
-        <line x1="160" y1="95" x2="165" y2="125" stroke={color} strokeWidth="3" />
-      </svg>
-    ),
-    pistol: (
-      <svg viewBox="0 0 200 140" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="125" width="200" height="3" fill={color} opacity="0.3" />
-        <circle cx="100" cy="30" r="8" fill={color} />
-        <line x1="100" y1="38" x2="100" y2="85" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="85" x2="70" y2="115" stroke={color} strokeWidth="4" />
-        <line x1="70" y1="115" x2="90" y2="125" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="85" x2="170" y2="90" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="55" x2="150" y2="65" stroke={color} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    ),
-    wgs: (
-      <svg viewBox="0 0 200 120" style={{ width: "100%", height: "100%" }}>
-        <rect x="0" y="105" width="200" height="3" fill={color} opacity="0.3" />
-        <circle cx="50" cy="50" r="8" fill={color} />
-        <line x1="58" y1="52" x2="100" y2="80" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="80" x2="85" y2="105" stroke={color} strokeWidth="4" />
-        <line x1="100" y1="80" x2="140" y2="105" stroke={color} strokeWidth="4" />
-        <line x1="50" y1="50" x2="50" y2="20" stroke={color} strokeWidth="3" strokeLinecap="round" />
-        <line x1="70" y1="58" x2="95" y2="40" stroke={color} strokeWidth="3" strokeLinecap="round" />
-      </svg>
-    ),
+function skeleton(p) {
+  const t = p.t, n = p.n == null ? t : p.n, sh = p.sh || 0;
+  const hip = [p.x, p.y], td = dv(t);
+  const neck = add(hip, td, K.T), sho = add(hip, td, K.T + sh);
+  const head = add(neck, dv(n), K.N + K.R);
+  const arm = spec => {
+    const [u, l] = limbAng(spec, sho, K.UA, K.FA);
+    const e = add(sho, dv(u), K.UA);
+    return { ang: [u, l], pts: [sho, e, add(e, dv(l), K.FA)] };
   };
-  return illustrations[type] || <div />;
+  const leg = (spec, F) => {
+    const [u, l] = limbAng(spec, hip, K.TH, K.SH);
+    const kn = add(hip, dv(u), K.TH), an = add(kn, dv(l), K.SH);
+    const fa = F == null ? l - 90 : F;
+    return { ang: [u, l], F: fa, pts: [hip, kn, an, add(an, dv(fa), K.FT)] };
+  };
+  return { hip, neck, sho, head, t, n, c: p.c || 0,
+    A: arm(p.A), a: arm(p.a), L: leg(p.L, p.F), l: leg(p.l, p.f) };
+}
+
+function interpPose(p0, p1, s) {
+  const s0 = skeleton(p0), s1 = skeleton(p1);
+  const o = {
+    x: lerp(p0.x, p1.x, s), y: lerp(p0.y, p1.y, s),
+    t: lerpAng(p0.t, p1.t, s),
+    n: lerpAng(p0.n == null ? p0.t : p0.n, p1.n == null ? p1.t : p1.n, s),
+    c: lerp(p0.c || 0, p1.c || 0, s), sh: lerp(p0.sh || 0, p1.sh || 0, s),
+    hl: s < 0.5 ? p0.hl : p1.hl,
+  };
+  for (const k of ['A', 'a', 'L', 'l']) {
+    const a = p0[k], b = p1[k];
+    if (!Array.isArray(a) && !Array.isArray(b)) {
+      o[k] = { t: [lerp(a.t[0], b.t[0], s), lerp(a.t[1], b.t[1], s)], k: s < 0.5 ? a.k : b.k };
+    } else {
+      o[k] = [lerpAng(s0[k].ang[0], s1[k].ang[0], s), lerpAng(s0[k].ang[1], s1[k].ang[1], s)];
+    }
+  }
+  o.F = lerpAng(s0.L.F, s1.L.F, s);
+  o.f = lerpAng(s0.l.F, s1.l.F, s);
+  for (const k of Object.keys(p0)) if (k.startsWith('_')) o[k] = lerp(p0[k], p1[k] ?? p0[k], s);
+  return o;
+}
+function interpPts(p0, p1, s) {
+  const P = {};
+  for (const k in p0.P) { const a = p0.P[k], b = p1.P[k] || a; P[k] = [lerp(a[0], b[0], s), lerp(a[1], b[1], s)]; }
+  return { P, hl: s < 0.5 ? p0.hl : p1.hl };
+}
+
+function poseAt(anim, ms) {
+  if (anim.fn) return anim.fn((ms % anim.period) / anim.period);
+  const fr = anim.frames;
+  if (!anim._total) anim._total = fr.reduce((acc, f) => acc + f[1] + f[2], 0);
+  let t = ms % anim._total;
+  for (let i = 0; i < fr.length; i++) {
+    const [p, h, m] = fr[i];
+    if (t < h) return p;
+    t -= h;
+    if (t < m) {
+      const nx = fr[(i + 1) % fr.length][0], s = ease(t / m);
+      return anim.pts ? interpPts(p, nx, s) : interpPose(p, nx, s);
+    }
+    t -= m;
+  }
+  return fr[0][0];
+}
+
+/* ------------------------- dibujo SVG ------------------------------ */
+const f1 = v => v.toFixed(1);
+const pl = (pts, w, c) => `<polyline points="${pts.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ln = (a, b, w, c, extra = '') => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+const ci = (p, r, c) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${c}"/>`;
+
+function drawFigure(sk, hl = '') {
+  const col = (k, far) => hl.includes(k) ? (far ? 'var(--hlf)' : 'var(--hl)') : (far ? 'var(--far)' : 'var(--ink)');
+  let s = '';
+  s += pl(sk.a.pts, 6.5, col('a', 1)) + ci(sk.a.pts[2], 3.4, col('a', 1));
+  s += pl(sk.l.pts.slice(0, 3), 7, col('l', 1)) + pl(sk.l.pts.slice(2), 5, col('l', 1));
+  const mid = [(sk.hip[0] + sk.neck[0]) / 2, (sk.hip[1] + sk.neck[1]) / 2];
+  const cp = add(mid, dv(sk.t - 90), sk.c * 2);
+  const tc = hl.includes('T') ? 'var(--hl)' : 'var(--ink)';
+  s += `<path d="M${f1(sk.hip[0])},${f1(sk.hip[1])} Q${f1(cp[0])},${f1(cp[1])} ${f1(sk.neck[0])},${f1(sk.neck[1])} L${f1(sk.sho[0])},${f1(sk.sho[1])}" fill="none" stroke="${tc}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += ln(sk.neck, sk.head, 6, 'var(--ink)') + ci(sk.head, K.R, 'var(--ink)');
+  s += pl(sk.L.pts.slice(0, 3), 7.5, col('L')) + pl(sk.L.pts.slice(2), 5.5, col('L'));
+  s += pl(sk.A.pts, 7, col('A')) + ci(sk.A.pts[2], 3.8, col('A'));
+  return s;
+}
+function drawPts(anim, pose) {
+  const hl = pose.hl || '';
+  let s = '';
+  for (const d of anim.draw) {
+    const c = d.hl && hl.includes(d.hl) ? (d.far ? 'var(--hlf)' : 'var(--hl)') : (d.far ? 'var(--far)' : 'var(--ink)');
+    if (d.r) s += ci(pose.P[d.p], d.r, c);
+    else s += pl(d.p.map(k => pose.P[k]), d.w || 7, c);
+  }
+  return s;
+}
+
+/* props */
+const FLOOR = (y = 150) => `<line x1="-60" y1="${y}" x2="300" y2="${y}" stroke="var(--floor)" stroke-width="2"/>`;
+const MAT = (x1, x2, y = 150) => `<rect x="${x1}" y="${y - 3}" width="${x2 - x1}" height="3" rx="1.5" fill="var(--floor)" opacity=".8"/>`;
+const BARDOT = (x, y, post = false) => (post ? `<line x1="${x}" y1="${y}" x2="${x}" y2="150" stroke="var(--floor)" stroke-width="3"/>` : '') + `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--prop)" stroke-width="3"/>`;
+const PBARS = (y, x1, x2) => `<line x1="${x1 + 8}" y1="${y}" x2="${x1 + 8}" y2="150" stroke="var(--floor)" stroke-width="3"/><line x1="${x2 - 8}" y1="${y}" x2="${x2 - 8}" y2="150" stroke="var(--floor)" stroke-width="3"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--prop)" stroke-width="5" stroke-linecap="round"/>`;
+const BENCH = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="${150 - y}" rx="3" fill="var(--line)" stroke="var(--floor)" stroke-width="2"/>`;
+const POLE = (x, y) => `<line x1="${x}" y1="${y}" x2="${x}" y2="150" stroke="var(--prop)" stroke-width="4" stroke-linecap="round"/>`;
+const vbH = h => { const w = h * 240 / 170; return [120 - w / 2, 0, w, h]; };
+
+/* =====================================================================
+   BIBLIOTECA DE ANIMACIONES
+   ===================================================================== */
+const hangHand = { t: [125, 18], k: 'd' };
+const ANIMS = {};
+
+/* ---------- Dead bug (supino, cabeza a la izquierda) ---------- */
+{
+  const base = { x: 140, y: 141, t: 270, n: 270 };
+  const tab = { ...base, A: [0, 0], a: [0, 0], L: [0, 90], l: [0, 90], hl: '' };
+  const e1 = { ...tab, A: [282, 284], l: [82, 86], hl: 'Al' };
+  const e2 = { ...tab, a: [282, 284], L: [82, 86], hl: 'aL' };
+  ANIMS.dead_bug = { props: [FLOOR(), MAT(40, 230)], frames: [[tab, 350, 1500], [e1, 600, 1300], [tab, 350, 1500], [e2, 600, 1300]] };
+}
+
+/* ---------- Cuadrupedia: bird-dog y cat-cow ---------- */
+{
+  const q = { x: 78, y: 106, t: 84, n: 100, A: { t: [122, 147], k: 'b' }, a: { t: [122, 147], k: 'b' }, L: [180, 270], l: [180, 270], F: 250, f: 250, hl: '' };
+  const b1 = { ...q, A: [86, 88], l: [273, 272], f: 185, hl: 'Al' };
+  const b2 = { ...q, a: [86, 88], L: [273, 272], F: 185, hl: 'aL' };
+  ANIMS.bird_dog = { props: [FLOOR(), MAT(20, 200)], frames: [[q, 300, 1400], [b1, 900, 1200], [q, 300, 1400], [b2, 900, 1200]] };
+  const cat = { ...q, y: 104, c: 9, n: 165, hl: 'T' };
+  const cow = { ...q, y: 107, c: -6, n: 62, hl: 'T' };
+  ANIMS.cat_cow = { props: [FLOOR(), MAT(20, 200)], frames: [[cat, 600, 1500], [cow, 600, 1500]] };
+}
+
+/* ---------- Colgarse: dead hang y scapular pull-up ---------- */
+{
+  const legsHang = { L: [182, 186], l: [178, 181] };
+  ANIMS.dead_hang = {
+    extra: [[120, 8]], floor: false, props: [BARDOT(125, 16)], period: 4200,
+    fn: ph => {
+      const w = Math.sin(ph * 2 * Math.PI);
+      return { x: 118, y: 111 + 1.5 + 1.5 * w, sh: 1.5 + 1.5 * w, t: 0 + 1.2 * w, n: 2, A: hangHand, a: hangHand,
+        L: [182 + 2 * w, 186 + 3 * w], l: [178 + 2 * w, 181 + 3 * w], hl: '' };
+    },
+  };
+  const passive = { x: 118, y: 118, sh: 7, t: 0, n: 0, A: hangHand, a: hangHand, ...legsHang, hl: '' };
+  const active = { ...passive, y: 111, sh: 0, hl: 'T' };
+  ANIMS.scap_pull = { extra: [[120, 8]], floor: false, props: [BARDOT(125, 16)], frames: [[passive, 500, 800], [active, 900, 800]] };
+}
+
+/* ---------- Dominadas ---------- */
+{
+  const bot = { x: 118, y: 111, t: 0, n: 0, A: hangHand, a: hangHand, L: [184, 200], l: [180, 196], hl: '' };
+  const top = { x: 116.1, y: 70, t: 352, n: 2, A: hangHand, a: hangHand, L: [182, 198], l: [178, 194], hl: 'Aa' };
+  ANIMS.pullup = { extra: [[120, 8]], floor: false, props: [BARDOT(125, 16)], frames: [[bot, 450, 1100], [top, 450, 1400]] };
+  const botK = { ...bot, L: [180, 182], l: [178, 180] };
+  const topK = { ...top, L: [92, 180], l: [90, 178], hl: 'AaLl' };
+  ANIMS.pullup_knee = { extra: [[120, 8]], floor: false, props: [BARDOT(125, 16)], frames: [[botK, 450, 1100], [topK, 500, 1400]] };
+}
+
+/* ---------- Fondos en paralelas ---------- */
+{
+  const hand = { t: [120, 80], k: 'b' };
+  const top = { x: 116, y: 75, t: 5, n: 10, A: hand, a: hand, L: [186, 232], l: [180, 228], hl: '' };
+  const bot = { x: 119.5, y: 90.8, t: 22, n: 32, A: hand, a: hand, L: [190, 236], l: [184, 232], hl: 'Aa' };
+  ANIMS.dips = { extra: [[60, 82], [180, 82]], props: [FLOOR(), PBARS(82, 60, 180)], frames: [[top, 350, 1500], [bot, 250, 1000]] };
+}
+
+/* ---------- Pike push-up (pies en barra baja) ---------- */
+{
+  const feet = { t: [40, 110], k: 'u' }, hand = { t: [138, 147], k: 'b' };
+  const top = { x: 98, y: 70, t: 150, n: 150, A: hand, a: hand, L: feet, l: feet, F: 190, f: 190, hl: '' };
+  const bot = { x: 107, y: 76, t: 162, n: 128, A: hand, a: hand, L: feet, l: feet, F: 190, f: 190, hl: 'Aa' };
+  ANIMS.pike = { extra: [[30, 120]], props: [FLOOR(), BARDOT(40, 124, true)], frames: [[top, 400, 1500], [bot, 300, 1100]] };
+}
+
+/* ---------- Push-up declinado (pies en banco) ---------- */
+{
+  const feet = { t: [34, 86], k: 'u' }, hand = { t: [150, 147], k: 'b' };
+  const top = { x: 107.4, y: 95.5, t: 97.4, A: hand, a: hand, L: feet, l: feet, F: 160, f: 160, hl: '' };
+  const bot = { x: 101.9, y: 115.5, t: 113.5, A: hand, a: hand, L: feet, l: feet, F: 160, f: 160, hl: 'Aa' };
+  ANIMS.decline_pu = { extra: [[6, 96]], props: [FLOOR(), BENCH(8, 96, 44)], frames: [[top, 300, 1800], [bot, 300, 1000]] };
+}
+
+/* ---------- Zancada inversa ---------- */
+{
+  const hipsH = p => ({ t: [p[0], p[1]], k: 'b' });
+  const st = { x: 120, y: 73, t: 2, n: 5, A: hipsH([117, 72]), a: hipsH([117, 72]), L: { t: [122, 146], k: 'f' }, l: { t: [118, 146], k: 'f' }, F: 90, f: 90, hl: '' };
+  const m1 = { ...st, x: 113, y: 86, A: hipsH([110, 85]), a: hipsH([110, 85]), l: { t: [90, 128], k: 'd' }, f: 110 };
+  const lu1 = { ...st, x: 104, y: 106, t: 5, A: hipsH([101, 105]), a: hipsH([101, 105]), l: { t: [62, 141], k: 'd' }, f: 120, hl: 'L' };
+  const m2 = { ...m1, l: { t: [118, 146], k: 'f' }, f: 90, L: { t: [90, 128], k: 'd' }, F: 110 };
+  const lu2 = { ...lu1, l: { t: [122, 146], k: 'f' }, f: 90, L: { t: [62, 141], k: 'd' }, F: 120, hl: 'l' };
+  const st2 = { ...st, L: { t: [118, 146], k: 'f' }, l: { t: [122, 146], k: 'f' } };
+  ANIMS.rev_lunge = { props: [FLOOR()], frames: [[st, 300, 600], [m1, 0, 650], [lu1, 450, 650], [m1, 0, 600], [st2, 300, 600], [m2, 0, 650], [lu2, 450, 650], [m2, 0, 600]] };
+}
+
+/* ---------- Glute bridge, a una pierna, isométrico, respiración ---------- */
+{
+  const feet = { t: [164, 146], k: 'u' };
+  const armsF = [95, 95];
+  const rest = { x: 116, y: 141, t: 270, n: 270, A: armsF, a: armsF, L: feet, l: feet, F: 90, f: 90, hl: '' };
+  const top = { ...rest, x: 105.7, y: 112.7, t: 230, hl: 'T' };
+  ANIMS.bridge = { props: [FLOOR(), MAT(40, 220)], frames: [[rest, 300, 1000], [top, 1800, 1000]] };
+  ANIMS.bridge_hold = { props: [FLOOR(), MAT(40, 220)], frames: [[rest, 500, 1000], [top, 3000, 1000]] };
+  const srest = { ...rest, L: [30, 52], F: 350 };
+  const stop = { ...top, L: [52, 56], F: 340 };
+  ANIMS.sl_bridge = { props: [FLOOR(), MAT(40, 220)], frames: [[srest, 300, 1000], [stop, 1800, 1000]] };
+  ANIMS.breathing = {
+    props: [FLOOR(), MAT(40, 220)], period: 5200,
+    fn: ph => {
+      const b = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI);
+      return { ...rest, c: -5 * b, A: { t: [99, 131 - 6 * b], k: 'u' }, a: { t: [84, 133], k: 'u' }, hl: b > 0.5 ? 'T' : '' };
+    },
+  };
+}
+
+/* ---------- Hamstring walkout (sustituye al nordic curl) ---------- */
+{
+  const S = [72, 141];
+  const P = (alpha, Lx, lx, Ly = 146, ly = 146, F = 90) => {
+    const hip = add(S, dv(alpha), K.T);
+    return { x: hip[0], y: hip[1], t: alpha + 180, n: 270, A: [95, 95], a: [95, 95],
+      L: { t: [Lx, Ly], k: 'u' }, l: { t: [lx, ly], k: 'u' }, F, f: F, hl: 'Ll' };
+  };
+  const seq = [
+    [P(50, 162, 162, 146, 146, 90), 400, 450],
+    [P(54, 169, 162, 137, 146, 80), 0, 350], [P(56, 172, 162, 146, 146, 70), 120, 450],
+    [P(59, 172, 169, 146, 137, 65), 0, 350], [P(61, 172, 172, 146, 146, 60), 120, 450],
+    [P(64, 179, 172, 137, 146, 50), 0, 350], [P(66, 182, 172, 146, 146, 40), 120, 450],
+    [P(68, 182, 179, 146, 137, 35), 0, 350], [P(70, 182, 182, 146, 146, 30), 700, 450],
+    [P(68, 176, 182, 137, 146, 40), 0, 350], [P(66, 172, 182, 146, 146, 45), 120, 450],
+    [P(63, 172, 176, 146, 137, 55), 0, 350], [P(61, 172, 172, 146, 146, 60), 120, 450],
+    [P(58, 166, 172, 137, 146, 70), 0, 350], [P(56, 162, 172, 146, 146, 80), 120, 450],
+    [P(53, 162, 166, 146, 137, 85), 0, 350],
+  ];
+  ANIMS.walkout = { props: [FLOOR(), MAT(40, 220)], frames: seq };
+}
+
+/* ---------- Bisagra: hip hinge con palo y peso muerto a una pierna ---------- */
+{
+  const stick = sk => {
+    const back = dv(sk.t - 90), td = dv(sk.t);
+    const a = add(add(sk.hip, back, 9), td, -8), b = add(add(sk.hip, back, 9), td, K.T + 30);
+    return `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="#b08850" stroke-width="4" stroke-linecap="round"/>`;
+  };
+  const st = { x: 120, y: 73, t: 0, n: 0, A: { t: [110, 24], k: 'd' }, a: { t: [110, 76], k: 'b' }, L: { t: [121, 146], k: 'f' }, l: { t: [119, 146], k: 'f' }, F: 90, f: 90, hl: '' };
+  const hi = { ...st, x: 106, y: 78, t: 64, n: 64, A: { t: [138, 46], k: 'd' }, a: { t: [100, 69], k: 'b' }, hl: 'T' };
+  ANIMS.hinge = { props: [FLOOR()], front: [stick], frames: [[st, 300, 1400], [hi, 500, 1300]] };
+
+  const s2 = { x: 120, y: 73, t: 0, n: 0, A: [180, 180], a: [178, 178], L: { t: [121, 146], k: 'f' }, F: 90, l: [182, 188], f: 110, hl: '' };
+  const b2 = { x: 110, y: 78, t: 80, n: 84, A: [178, 181], a: [176, 179], L: { t: [121, 146], k: 'f' }, F: 90, l: [259, 259], f: 170, hl: 'L' };
+  ANIMS.sl_rdl = { props: [FLOOR()], frames: [[s2, 300, 1600], [b2, 500, 1400]] };
+}
+
+/* ---------- Remo invertido ---------- */
+{
+  const hand = { t: [130, 88], k: 'd' }, heel = { t: [12, 144], k: 'u' };
+  const bot = { x: 85.9, y: 139.6, t: 86.6, A: hand, a: hand, L: heel, l: heel, F: 20, f: 20, hl: '' };
+  const top = { x: 80.3, y: 115.5, t: 67.4, A: hand, a: hand, L: heel, l: heel, F: 20, f: 20, hl: 'Aa' };
+  ANIMS.inv_row = { extra: [[130, 80]], props: [FLOOR(), BARDOT(130, 86, true)], frames: [[bot, 300, 1100], [top, 600, 1400]] };
+}
+
+/* ---------- Bulgarian split squat ---------- */
+{
+  const front = { t: [128, 146], k: 'f' }, rear = { t: [52, 103], k: 'd' };
+  const top = { x: 112, y: 80, t: 10, n: 12, A: [184, 182], a: [178, 178], L: front, F: 90, l: rear, f: 250, hl: '' };
+  const bot = { ...top, x: 104, y: 108, t: 18, n: 20, A: [180, 176], a: [174, 172], hl: 'L' };
+  ANIMS.bulgarian = { extra: [[12, 106]], props: [FLOOR(), BENCH(14, 108, 50)], frames: [[top, 300, 1400], [bot, 400, 1100]] };
+}
+
+/* ---------- Pistol squat asistido ---------- */
+{
+  const top = { x: 118, y: 73, t: 4, n: 6, A: { t: [157, 62], k: 'd' }, a: [178, 176], L: { t: [120, 146], k: 'f' }, F: 90, l: [160, 172], hl: '' };
+  const bot = { x: 102, y: 126, t: 38, n: 40, A: { t: [157, 98], k: 'd' }, a: [96, 92], L: { t: [120, 146], k: 'f' }, F: 90, l: [88, 90], hl: 'L' };
+  ANIMS.pistol = { extra: [[168, 20]], props: [FLOOR(), POLE(162, 20)], frames: [[top, 300, 1700], [bot, 350, 1400]] };
+}
+
+/* ---------- Sentadilla profunda ---------- */
+{
+  const st = { x: 120, y: 73, t: 2, n: 4, A: [178, 178], a: [176, 176], L: { t: [121, 146], k: 'f' }, l: { t: [119, 146], k: 'f' }, F: 90, f: 90, hl: '' };
+  const bo = { ...st, x: 100, y: 124, t: 28, n: 22, A: [98, 94], a: [96, 92], hl: 'Ll' };
+  ANIMS.deep_squat = { props: [FLOOR()], frames: [[st, 300, 1500], [bo, 1500, 1300]] };
+}
+
+/* ---------- World's greatest stretch ---------- */
+{
+  const hand = { t: [140, 146], k: 'b' };
+  const base = { x: 104, y: 112, t: 75, n: 92, A: hand, a: hand, L: { t: [152, 146], k: 'f' }, F: 90, l: { t: [40, 140], k: 'd' }, f: 120, hl: '' };
+  const elb = { ...base, t: 80, n: 105, A: [194, 256], hl: 'A' };
+  const up = { ...base, t: 72, n: 25, A: [4, 2], hl: 'AT' };
+  ANIMS.wgs = { props: [FLOOR()], frames: [[base, 400, 900], [elb, 700, 1000], [up, 1500, 1000]] };
+}
+
+/* ---------- Estiramiento de psoas (rodilla en suelo) ---------- */
+{
+  const r = { x: 100, y: 112, t: 0, n: 0, A: [182, 180], a: [178, 178], L: { t: [142, 146], k: 'f' }, F: 90, l: [205, 270], f: 270, hl: '' };
+  const s = { ...r, x: 108, y: 113, t: 354, n: 356, A: [352, 350], l: [212, 270], hl: 'l' };
+  const mid = { ...r, x: 104, y: 112.5, t: 357, n: 358, A: [80, 70], l: [208, 270], hl: 'l' };
+  ANIMS.psoas = { props: [FLOOR(), MAT(30, 170)], frames: [[r, 400, 800], [mid, 0, 800], [s, 2200, 800], [mid, 0, 800]] };
+}
+
+/* ---------- Postura del niño ---------- */
+{
+  const hand = { t: [172, 146], k: 'u' };
+  const ex = { x: 84, y: 122, t: 110, n: 112, A: hand, a: hand, L: [126, 270], l: [126, 270], F: 270, f: 270, hl: '' };
+  const inh = { ...ex, y: 119, t: 106, n: 110, hl: 'T' };
+  ANIMS.child = { props: [FLOOR(), MAT(40, 200)], frames: [[ex, 700, 1800], [inh, 400, 1800]] };
+}
+
+/* ---------- Isquios con toalla ---------- */
+{
+  const towel = sk => {
+    const toe = sk.L.pts[3], an = sk.L.pts[2], h = sk.A.pts[2];
+    const sole = [(toe[0] + an[0]) / 2 + 2, (toe[1] + an[1]) / 2 - 3];
+    return ln(h, sole, 3, '#6c9ab8') + ln(sk.a.pts[2], sole, 2.5, '#9fc0d6');
+  };
+  const r = { x: 130, y: 141, t: 270, n: 270, A: { t: [112, 102], k: 'd' }, a: { t: [112, 102], k: 'd' }, L: [28, 28], l: [90, 90], f: 0, hl: '' };
+  const s = { ...r, L: [12, 12], A: { t: [106, 100], k: 'd' }, a: { t: [106, 100], k: 'd' }, hl: 'L' };
+  ANIMS.towel_ham = { props: [FLOOR(), MAT(40, 225)], front: [towel], frames: [[r, 400, 1600], [s, 2000, 1300]] };
+}
+
+/* ---------- Comba (procedural) ---------- */
+{
+  const rope = (sk, p) => {
+    const r = p._r * D2R, c = [120, 72], P = [c[0] + 48 * Math.sin(r), c[1] - 80 * Math.cos(r)];
+    const h = sk.A.pts[2];
+    const m = [(h[0] + P[0]) / 2, (h[1] + P[1]) / 2];
+    const vel = [48 * Math.cos(r), 80 * Math.sin(r)], vl = Math.hypot(...vel) || 1;
+    const k = 0.4 * Math.hypot(P[0] - h[0], P[1] - h[1]);
+    const cp = [m[0] - vel[0] / vl * k, m[1] - vel[1] / vl * k];
+    return `<path d="M${f1(h[0])},${f1(h[1])} Q${f1(cp[0])},${f1(cp[1])} ${f1(P[0])},${f1(P[1])}" fill="none" stroke="#E07050" stroke-width="2.6" stroke-linecap="round"/>`;
+  };
+  ANIMS.rope = {
+    extra: [[66, -10], [174, 152]], props: [FLOOR()], period: 620,
+    ropeFront: p => Math.sin(p._r * D2R) > 0,
+    rope,
+    fn: ph => {
+      const r = ph * 360, hop = 7 * Math.max(0, -Math.cos(r * D2R)) ** 1.5;
+      const w = Math.sin(r * D2R);
+      return { x: 120, y: 72 - hop, t: 2, n: 4, _r: r,
+        L: { t: [122, 145 - hop], k: 'f' }, l: { t: [118, 145 - hop], k: 'f' }, F: 112, f: 112,
+        A: [172, 126 + 12 * w], a: [170, 122 + 12 * w], hl: '' };
+    },
+  };
+}
+
+/* ---------- VISTA FRONTAL: rotación torácica ---------- */
+ANIMS.tspine = {
+  pts: true, view: 'vista frontal', props: [FLOOR(), MAT(50, 190)],
+  draw: [
+    { p: ['pL', 'kL'], w: 7, far: 1 }, { p: ['pR', 'kR'], w: 7, far: 1 }, { p: ['pL', 'pR'], w: 8, far: 1 },
+    { p: ['sM', 'pM'], w: 10, far: 1 },
+    { p: ['sL', 'hL'], w: 7 },
+    { p: ['sL', 'sR'], w: 10, hl: 'T' },
+    { p: ['sR', 'eR', 'hR'], w: 7, hl: 'A' },
+    { p: 'head', r: 11 },
+  ],
+  frames: [
+    [{ P: { hL: [94, 147], sL: [100, 101], sR: [142, 112], sM: [121, 106], pM: [120, 96], pL: [108, 98], pR: [132, 98], kL: [108, 146], kR: [132, 146], head: [118, 110], eR: [116, 132], hR: [129, 108] }, hl: '' }, 500, 900],
+    [{ P: { hL: [94, 147], sL: [100, 99], sR: [144, 96], sM: [122, 97], pM: [120, 96], pL: [108, 98], pR: [132, 98], kL: [108, 146], kR: [132, 146], head: [122, 99], eR: [168, 103], hR: [134, 90] }, hl: 'AT' }, 0, 700],
+    [{ P: { hL: [94, 147], sL: [100, 99], sR: [139, 76], sM: [120, 88], pM: [120, 96], pL: [108, 98], pR: [132, 98], kL: [108, 146], kR: [132, 146], head: [125, 89], eR: [157, 51], hR: [134, 80] }, hl: 'AT' }, 900, 700],
+    [{ P: { hL: [94, 147], sL: [100, 99], sR: [144, 96], sM: [122, 97], pM: [120, 96], pL: [108, 98], pR: [132, 98], kL: [108, 146], kR: [132, 146], head: [122, 99], eR: [168, 103], hR: [134, 90] }, hl: 'AT' }, 0, 900],
+  ],
 };
 
+/* ---------- VISTA FRONTAL: push-up arquero ---------- */
+{
+  const common = { hL: [72, 146], hR: [168, 146], fL: [113, 149], fR: [127, 149] };
+  const top = { P: { ...common, sL: [98, 106], sR: [142, 106], eL: [85, 126], eR: [155, 126], head: [120, 113], pM: [120, 122] }, hl: '' };
+  const bl = { P: { ...common, sL: [80, 126], sR: [124, 126], eL: [55, 131], eR: [146, 136], head: [102, 131], pM: [106, 131] }, hl: 'A' };
+  const br = { P: { ...common, sL: [116, 126], sR: [160, 126], eL: [94, 136], eR: [185, 131], head: [138, 131], pM: [134, 131] }, hl: 'a' };
+  ANIMS.archer = {
+    pts: true, view: 'vista frontal', props: [FLOOR()],
+    draw: [
+      { p: ['pM', 'fL'], w: 6, far: 1 }, { p: ['pM', 'fR'], w: 6, far: 1 },
+      { p: ['sL', 'eL', 'hL'], w: 7, hl: 'A' }, { p: ['sR', 'eR', 'hR'], w: 7, hl: 'a' },
+      { p: ['sL', 'sR'], w: 11 },
+      { p: 'head', r: 10 },
+    ],
+    frames: [[top, 300, 1300], [bl, 450, 1100], [top, 300, 1300], [br, 450, 1100]],
+  };
+}
+
+/* ---------- VISTA CENITAL: estiramiento 90/90 ---------- */
+{
+  const legs = { hipL: [108, 112], hipR: [132, 112], kR: [160, 80], aR: [112, 64], fR: [102, 62], kL: [72, 120], aL: [74, 150], fL: [74, 158] };
+  const up = { P: { ...legs, sL: [99, 110], sR: [141, 110], head: [120, 110], hL: [90, 134], hR: [152, 128], eL: [92, 122], eR: [150, 119] }, hl: '' };
+  const lean = { P: { ...legs, sL: [100, 88], sR: [140, 86], head: [120, 73], hL: [104, 54], hR: [140, 50], eL: [98, 70], eR: [144, 67] }, hl: 'T' };
+  ANIMS.ninety = {
+    pts: true, view: 'vista desde arriba', vb: [30, 10, 180, 127.5], floor: false, props: [`<rect x="40" y="18" width="160" height="150" rx="8" fill="var(--line)" opacity=".55"/>`],
+    draw: [
+      { p: ['hipR', 'kR', 'aR', 'fR'], w: 9, hl: 'T' }, { p: ['hipL', 'kL', 'aL', 'fL'], w: 9, far: 1 },
+      { p: ['hipL', 'hipR'], w: 14 },
+      { p: ['sL', 'eL', 'hL'], w: 6 }, { p: ['sR', 'eR', 'hR'], w: 6 },
+      { p: ['sL', 'sR'], w: 13 },
+      { p: 'head', r: 12 },
+    ],
+    frames: [[up, 500, 1500], [lean, 2200, 1300]],
+  };
+}
+
+/* ---------- render de un fotograma ---------- */
+function frameSVG(anim, ms) {
+  const pose = poseAt(anim, ms);
+  let s = (anim.props || []).join('');
+  if (anim.pts) return s + drawPts(anim, pose);
+  const sk = skeleton(pose);
+  let back = '', front = '';
+  if (anim.rope) { const r = anim.rope(sk, pose); if (anim.ropeFront(pose)) front += r; else back += r; }
+  for (const f of anim.front || []) front += f(sk, pose);
+  return s + back + drawFigure(sk, pose.hl) + front;
+}
+
+/* ---------- encuadre automático ---------- */
+function fitBox(anim) {
+  const total = anim.fn ? anim.period : anim.frames.reduce((s, f) => s + f[1] + f[2], 0);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const inc = (p, r = 0) => { x0 = Math.min(x0, p[0] - r); y0 = Math.min(y0, p[1] - r); x1 = Math.max(x1, p[0] + r); y1 = Math.max(y1, p[1] + r); };
+  for (let i = 0; i < 40; i++) {
+    const pose = poseAt(anim, total * i / 40);
+    if (anim.pts) { for (const k in pose.P) inc(pose.P[k], 7); continue; }
+    const sk = skeleton(pose);
+    inc(sk.head, K.R + 1); inc(sk.hip, 6); inc(sk.sho, 6);
+    for (const L of [sk.A, sk.a, sk.L, sk.l]) for (const p of L.pts) inc(p, 4);
+  }
+  for (const p of anim.extra || []) inc(p);
+  if (anim.floor !== false) y1 = Math.max(y1, 152);
+  const pad = 10;
+  x0 -= pad; x1 += pad; y0 -= pad; y1 += 4;
+  let w = x1 - x0, h = y1 - y0;
+  const R = 24 / 17;
+  if (w / h > R) { const nh = w / R; y0 -= (nh - h); h = nh; } else { const nw = h * R; x0 -= (nw - w) / 2; w = nw; }
+  return [x0, y0, w, h].map(v => +v.toFixed(1));
+}
+
+/* ---------- reproductores ---------- */
+const players = new Set();
+let io = null;
+function mountAnims(root = document) {
+  for (const el of root.querySelectorAll('.anim[data-anim]')) {
+    const anim = ANIMS[el.dataset.anim];
+    if (!anim) continue;
+    const vb = anim.vb || (anim.vb = fitBox(anim));
+    el.innerHTML = `<svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><span class="pz"></span>`;
+    if (anim.view) { el.classList.add('view'); el.dataset.view = anim.view; }
+    const pl = { el, svg: el.firstChild, anim, offset: Math.random() * 400, paused: false, visible: true, pausedAt: 0 };
+    if (el.dataset.static != null) { pl.svg.innerHTML = frameSVG(anim, +el.dataset.static); continue; }
+    players.add(pl);
+    el._player = pl;
+    if (io) io.observe(el);
+    pl.svg.innerHTML = frameSVG(anim, 0);
+  }
+}
+function unmountAll() { players.clear(); if (io) io.disconnect(); }
+if ('IntersectionObserver' in window) {
+  io = new IntersectionObserver(es => es.forEach(e => { if (e.target._player) e.target._player.visible = e.isIntersecting; }), { rootMargin: '80px' });
+}
+function tick(now) {
+  for (const p of players) {
+    if (!p.visible || p.paused) continue;
+    p.svg.innerHTML = frameSVG(p.anim, now + p.offset);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* =====================================================================
+   CONTENIDO DEL PLAN (v4)
+   ===================================================================== */
 const dailyRoutine = {
-  subtitle: "Mantenimiento estructural, no entrenamiento. Idealmente antes del desayuno. Si saltas un día, no pierdes adaptación — pero el hábito diario es la clave.",
+  subtitle: "Mantenimiento estructural, no entrenamiento. Mejor a primera hora porque así no se te olvida, pero lo que cuenta es hacerlo casi todos los días, no la hora.",
   exercises: [
-    {
-      id: "dead_bug_daily",
-      illustration: "dead_bug",
-      name: "Dead bug",
-      reps: "2 series × 8 reps/lado",
-      duration: "~3 min",
-      why: "El único ejercicio de core con activación total del transverso abdominal sin compresión discal. Hacerlo a primera hora re-activa la musculatura profunda que estabiliza la lumbar durante todo el día.",
-      cue: "Lumbar pegada al suelo durante todo el movimiento. Si se despega: no estires más la pierna o brazo opuesto.",
-    },
-    {
-      id: "thoracic_daily",
-      illustration: "thoracic",
-      name: "Rotación torácica en cuadrupedia",
-      reps: "8 reps/lado",
-      duration: "~2 min",
-      why: "La columna torácica rígida es probablemente la causa raíz de muchas lesiones lumbares recurrentes. Si la torácica no rota, la lumbar compensa cada vez que giras el tronco.",
-      cue: "Una mano detrás de la cabeza. Rota el codo hacia el techo siguiendo el movimiento con los ojos. La cadera no se mueve.",
-    },
-    {
-      id: "bird_dog_daily",
-      illustration: "bird_dog",
-      name: "Bird-dog",
-      reps: "2 series × 6 reps/lado",
-      duration: "~2 min",
-      why: "Entrena la estabilización lumbar contralateral — el patrón que usas al caminar. Fortalece multífidos (los pequeños músculos profundos que protegen cada vértebra) sin cargar la columna.",
-      cue: "Extiende brazo y pierna opuestos despacio. La columna completamente quieta — imagina un vaso de agua sobre la espalda baja que no se debe volcar.",
-    },
-    {
-      id: "dead_hang_daily",
-      illustration: "dead_hang",
-      name: "Dead hang en barra",
-      reps: "2 × 30s (o 3 × 20s)",
-      duration: "~1 min",
-      why: "Descomprime los discos intervertebrales, alarga la cadena posterior, y fortalece el agarre. A los 70 años, poder colgarse 30 segundos predice fuertemente la independencia funcional.",
-      cue: "Hombros activos (no completamente relajados), escápulas ligeramente deprimidas. No te cuelgues 'muerto' de los hombros.",
-    },
+    { anim: "dead_bug", name: "Dead bug", reps: "2 × 8 / lado", duration: "~3 min",
+      why: "Enseña al core profundo a impedir que la lumbar se arquee mientras mueves brazos y piernas. La espalda está apoyada y no hay flexión repetida, así que la relación estímulo/riesgo para la lumbar es muy buena.",
+      cue: "Lumbar pegada al suelo todo el rato. Exhala mientras estiras. Si la lumbar se despega, no estires tanto." },
+    { anim: "tspine", name: "Rotación torácica en cuadrupedia", reps: "8 / lado", duration: "~2 min",
+      why: "Si la torácica no rota, la lumbar y los hombros compensan cada vez que giras el tronco. Mantener esa rotación cuesta dos minutos y rinde mucho.",
+      cue: "Mano detrás de la cabeza. Cierra el codo hacia la mano de apoyo, luego ábrelo hacia el techo siguiéndolo con la mirada. La cadera no se mueve." },
+    { anim: "bird_dog", name: "Bird-dog", reps: "2 × 6 / lado", duration: "~2 min",
+      why: "Entrena la estabilidad lumbar cruzada, la misma que usas al caminar. Es uno de los tres ejercicios que Stuart McGill recomienda para espaldas con historial de dolor.",
+      cue: "Extiende brazo y pierna opuestos despacio, pausa 2 s arriba. Imagina un vaso de agua sobre la zona lumbar que no se puede volcar." },
+    { anim: "dead_hang", name: "Dead hang en barra", reps: "2 × 30 s (o 3 × 20 s)", duration: "~1–2 min",
+      why: "Mejora la tolerancia del hombro por encima de la cabeza y la fuerza de agarre, que en estudios poblacionales se asocia a menor mortalidad. Mucha gente con molestias lumbares nota alivio al colgarse, aunque el efecto de «descomprimir discos» es breve.",
+      cue: "Hombros ligeramente activos (no colgado de los ligamentos), costillas abajo, piernas relajadas." },
   ],
 };
 
 const days = [
   {
-    id: "lunes",
-    label: "Lunes",
-    focus: "Empuje + Estabilidad lumbar",
-    duration: "~55 min",
-    philosophy: "Activar el core profundo antes de cualquier carga. La lumbar no trabaja sola — aprende a usar el glúteo y el transverso como escudo.",
+    id: "lunes", label: "Lunes", focus: "Empuje + Pierna + Core", duration: "~60 min",
+    philosophy: "Activa el core profundo antes de cargar. La lumbar no trabaja sola: aprende a usar glúteo y transverso como escudo.",
     warmup: [
-      { name: "Comba ritmo suave", duration: "3 min", note: "Activación cardiovascular progresiva." },
-      { name: "Cat-cow lento", duration: "10 reps", note: "Movilidad segmentaria lumbar. El movimiento más importante antes de cargar." },
-      { name: "Glute bridge isométrico", duration: "3×10s", note: "Activa glúteo antes de empuje. Lumbar neutra." },
+      { anim: "rope", name: "Comba ritmo suave", dose: "3 min", note: "Activación cardiovascular progresiva." },
+      { anim: "cat_cow", name: "Cat-cow lento", dose: "10 reps", note: "Movilidad segmentaria de toda la columna." },
+      { anim: "bridge_hold", name: "Glute bridge isométrico", dose: "3 × 10 s", note: "Enciende el glúteo antes de empujar. Pelvis neutra arriba." },
     ],
     blocks: [
-      {
-        title: "Bloque A — Empuje",
-        type: "fuerza",
-        sets: "4 series · 90s descanso",
-        exercises: [
-          { illustration: "archer", name: "Push-up arquero", reps: "6–8 / lado", muscles: "Pectoral, tríceps, deltoides ant.", note: "Control total en la bajada (3s). Si sientes lumbar, revisa activación de glúteos y core.", risk: "low" },
-          { illustration: "pike", name: "Pike push-up con pies en barra baja", reps: "8–10", muscles: "Deltoides, trapecio superior, tríceps", note: "Cuerpo en V invertida. Sin hiperextensión lumbar.", risk: "low" },
-          { illustration: "dips", name: "Dip en paralelas", reps: "8–10", muscles: "Tríceps, pectoral inferior, deltoides ant.", note: "Bajar a 90° en codo. Inclinación máxima 20°.", risk: "low" },
-        ],
-      },
-      {
-        title: "Bloque B — Core lumbar-safe",
-        type: "fuerza",
-        sets: "3 series · 60s descanso",
-        exercises: [
-          { illustration: "dead_bug", name: "Dead bug lento (carga alta)", reps: "8 / lado", muscles: "Transverso, multífidos, psoas controlado", note: "Versión más lenta y controlada que la diaria. Lumbar pegada al suelo siempre.", risk: "low" },
-          { illustration: "glute_bridge", name: "Glute bridge con pausa 2s", reps: "12", muscles: "Glúteo mayor, isquios, core estabilizador", note: "No hiperextender en la cima — pelvis neutra.", risk: "low" },
-        ],
-      },
-      {
-        title: "Bloque C — Cardio zona 2",
-        type: "cardio",
-        sets: "Continuo 12 min",
-        exercises: [
-          { illustration: "jump_rope", name: "Comba ritmo conversacional", reps: "12 min", muscles: "Cardio aeróbico, gemelos, coordinación", note: "Puedes hablar con frases cortas pero te cuesta. Predictor #1 de longevidad cardiovascular.", risk: "low" },
-        ],
-      },
+      { title: "Bloque A — Empuje", type: "fuerza", sets: "4 series · 90 s descanso", exercises: [
+        { anim: "archer", name: "Push-up arquero", reps: "6–8 / lado", muscles: "Pectoral, tríceps, deltoides anterior", note: "Bajada en 3 s hacia el brazo que dobla; el otro queda casi recto como apoyo. Si notas la lumbar, aprieta glúteos.", risk: "low", prog: "Si no llegas a 6 limpias: push-up normal con bajada de 3 s, o arquero con manos elevadas en un banco." },
+        { anim: "pike", name: "Pike push-up con pies en barra baja", reps: "8–10", muscles: "Deltoides, trapecio superior, tríceps", note: "Cadera alta, V invertida. La cabeza baja por delante de las manos formando un triángulo. Sin arquear la lumbar.", risk: "low", prog: "Más fácil: pies en el suelo. Más difícil: pies más altos o más cerca de las manos." },
+        { anim: "dips", name: "Fondos en paralelas", reps: "8–10", muscles: "Tríceps, pectoral inferior, deltoides anterior", note: "Baja hasta que el codo forme ~90°. Inclinación de tronco moderada (≤20–30°). Hombros lejos de las orejas.", risk: "low" },
+      ]},
+      { title: "Bloque B — Pierna + Core", type: "fuerza", sets: "3 series · 60 s descanso", exercises: [
+        { anim: "rev_lunge", name: "Zancada inversa", reps: "8 / pierna", muscles: "Cuádriceps, glúteo, estabilizadores de cadera", note: "Paso atrás y la rodilla trasera casi roza el suelo. Tronco erguido, peso en el talón delantero.", risk: "low", isNew: true, prog: "Nuevo: sin esto el lunes no había pierna. Cuando 10/pierna sea fácil, mochila con peso." },
+        { anim: "dead_bug", name: "Dead bug lento", reps: "8 / lado", muscles: "Transverso, oblicuos, control lumbo-pélvico", note: "Más lento que el diario: 4 s en extender, 1 s de pausa. Lumbar pegada siempre.", risk: "low" },
+        { anim: "sl_bridge", name: "Glute bridge a una pierna, pausa 2 s", reps: "10 / pierna", muscles: "Glúteo mayor, isquios, estabilizadores de pelvis", note: "Pelvis nivelada arriba, sin hiperextender la lumbar. La pierna libre sigue la línea del muslo.", risk: "low", isNew: true, prog: "Antes era bilateral. Si a una pierna te cuesta, haz 2 series bilaterales y 1 a una pierna." },
+      ]},
+      { title: "Bloque C — Cardio zona 2", type: "cardio", sets: "Continuo 12 min", exercises: [
+        { anim: "rope", name: "Comba ritmo conversacional", reps: "12 min", muscles: "Base aeróbica, gemelos, coordinación", note: "Puedes hablar con frases cortas. Si la comba te sube demasiado las pulsaciones, alterna con marcha en el sitio: lo que importa es el ritmo, no la herramienta.", risk: "low" },
+      ]},
     ],
     cooldown: [
-      "Estiramiento de psoas en lunge (30s/lado)",
-      "Child's pose con brazos extendidos (60s)",
+      { anim: "psoas", name: "Estiramiento de psoas en rodilla", dose: "30 s / lado", note: "Mete la pelvis (retroversión) antes de adelantar la cadera." },
+      { anim: "child", name: "Postura del niño, brazos extendidos", dose: "60 s", note: "Respira hacia la espalda baja." },
     ],
   },
   {
-    id: "miercoles",
-    label: "Miércoles",
-    focus: "Tracción + Cadena posterior",
-    duration: "~55 min",
-    philosophy: "La cadena posterior (glúteo, isquios, dorsal, trapecio) es tu armadura lumbar. Entrenarla bien significa que la lumbar nunca tendrá que compensar sola.",
+    id: "miercoles", label: "Miércoles", focus: "Tracción + Cadena posterior", duration: "~60 min",
+    philosophy: "La cadena posterior (glúteo, isquios, dorsal, trapecio) es tu armadura lumbar. Si es fuerte, la lumbar no tiene que compensar sola.",
     warmup: [
-      { name: "Comba ritmo suave", duration: "3 min", note: "Activación suave." },
-      { name: "Hip hinge con palo", duration: "10 reps", note: "Patrón de bisagra de cadera sin carga." },
-      { name: "Scapular pull-up en barra", duration: "10 reps", note: "Solo escápulas arriba/abajo sin doblar codo. Activa trapecio inferior." },
+      { anim: "rope", name: "Comba ritmo suave", dose: "3 min", note: "Activación suave." },
+      { anim: "hinge", name: "Hip hinge con palo", dose: "10 reps", note: "El palo toca cabeza, espalda alta y sacro todo el rato: si pierdes un punto, has doblado la espalda." },
+      { anim: "scap_pull", name: "Scapular pull-up", dose: "10 reps", note: "Solo escápulas abajo/arriba, codos rectos. Activa trapecio inferior." },
     ],
     blocks: [
-      {
-        title: "Bloque A — Tracción",
-        type: "fuerza",
-        sets: "4 series · 90s descanso",
-        exercises: [
-          { illustration: "pullup", name: "Pull-up agarre prono", reps: "6–8", muscles: "Dorsal ancho, bíceps, romboides, trapecio inf.", note: "Inicia retrayendo escápulas, no flexionando codo. Codos hacia caderas al final. Sin balanceo.", risk: "low" },
-          { illustration: "pullup", name: "Chin-up agarre supino", reps: "6–8", muscles: "Dorsal, bíceps largo, pectoral clavicular", note: "Alterna con pull-up para trabajar distintos ángulos.", risk: "low" },
-          { illustration: "inverted_row", name: "Inverted row en barra baja", reps: "10–12", muscles: "Trapecio medio, romboides, deltoides post.", note: "Cuerpo rígido como tabla. Pecho toca la barra.", risk: "low" },
-        ],
-      },
-      {
-        title: "Bloque B — Cadena posterior",
-        type: "fuerza",
-        sets: "3 series · 90s descanso",
-        exercises: [
-          { illustration: "nordic", name: "Nordic curl asistido (negativo)", reps: "4–6 reps", muscles: "Isquios, glúteo, core estabilizador", note: "Pies bloqueados bajo barra baja. Cuerpo recto desde rodillas. Bajada lo más lenta posible. Empuja con manos para volver arriba. Cero estrés lumbar y máximo trabajo de isquios.", risk: "low", riskNote: "Si es demasiado duro: empieza apoyando manos en barra elevada para reducir carga." },
-          { illustration: "bulgarian", name: "Bulgarian split squat", reps: "8 / pierna", muscles: "Cuádriceps, glúteo, isquios", note: "Pie trasero en barra baja. Torso ligeramente inclinado — activa más glúteo y reduce estrés lumbar.", risk: "low" },
-        ],
-      },
-      {
-        title: "Bloque C — HIIT comba moderado",
-        type: "cardio",
-        sets: "5 rondas",
-        exercises: [
-          { illustration: "jump_rope", name: "Comba 30s ON / 30s OFF × 5", reps: "5 min", muscles: "Cardio, gemelos, coordinación", note: "Intervalos moderados. No máxima intensidad tras isquios y core cargados.", risk: "low" },
-        ],
-      },
+      { title: "Bloque A — Tracción", type: "fuerza", sets: "4 series · 90 s descanso", exercises: [
+        { anim: "pullup", name: "Pull-up agarre prono", reps: "6–8", muscles: "Dorsal ancho, bíceps, romboides, trapecio inferior", note: "Empieza bajando escápulas, no doblando codos. Barbilla por encima de la barra, codos hacia las caderas. Sin balanceo.", risk: "low", prog: "Si no llegas a 6: negativas de 4–5 s saltando arriba, o goma elástica." },
+        { anim: "pullup", name: "Chin-up agarre supino", reps: "6–8", muscles: "Dorsal, bíceps, pectoral", note: "Palmas hacia ti. Mismo recorrido; suele salir alguna repetición más que en prono.", risk: "low" },
+        { anim: "inv_row", name: "Remo invertido en barra baja", reps: "10–12", muscles: "Trapecio medio, romboides, deltoides posterior", note: "Cuerpo rígido como una tabla, talones en el suelo. El pecho toca la barra.", risk: "low", prog: "Más difícil: pies elevados o pausa de 2 s arriba." },
+      ]},
+      { title: "Bloque B — Cadena posterior", type: "fuerza", sets: "3 series · 90 s descanso", exercises: [
+        { anim: "sl_rdl", name: "Peso muerto rumano a una pierna", reps: "8 / pierna", muscles: "Isquios, glúteo, equilibrio", note: "Cadera atrás, espalda neutra, la pierna libre sale en línea con el tronco. Rodilla de apoyo ligeramente flexionada. Apóyate con un dedo en la pared si pierdes el equilibrio.", risk: "low", isNew: true },
+        { anim: "walkout", name: "Hamstring walkout (puente caminando)", reps: "6 idas y vueltas", muscles: "Isquios (en su función de rodilla), glúteo", note: "Desde el puente, camina con los talones hacia fuera en pasos cortos sin dejar caer la cadera, y vuelve. Sustituye al nordic curl: mismo objetivo, fracción de la dificultad.", risk: "low", isNew: true, prog: "Progresión: curl de isquios con toalla en suelo liso → versión a una pierna. El nórdico, solo si algún día quieres ir a por él." },
+        { anim: "bulgarian", name: "Bulgarian split squat", reps: "8 / pierna", muscles: "Cuádriceps, glúteo, isquios", note: "Empeine trasero en banco o barra baja. Torso ligeramente inclinado: más glúteo y menos estrés lumbar.", risk: "low" },
+      ]},
+      { title: "Bloque C — Intervalos de comba", type: "cardio", sets: "6–8 rondas", exercises: [
+        { anim: "rope", name: "Comba 30 s fuerte / 30 s suave", reps: "6–8 min", muscles: "VO₂máx, gemelos, coordinación", note: "Los 30 s fuertes deben costar de verdad (difícil hablar). Empieza con 6 rondas y sube a 8 cuando acabes bien.", risk: "low", isNew: true, prog: "Antes eran 5 rondas: poco estímulo para subir el VO₂máx." },
+      ]},
     ],
     cooldown: [
-      "Isquios tumbado con toalla (30s/pierna)",
-      "Piriforme en 90/90 en suelo (30s/lado)",
-      "Dead hang en barra (2 × 30s)",
+      { anim: "towel_ham", name: "Isquios tumbado con toalla", dose: "30 s / pierna", note: "Rodilla casi recta, sin forzar." },
+      { anim: "ninety", name: "Piriforme en 90/90", dose: "30 s / lado", note: "Espalda larga, inclínate sobre la espinilla delantera." },
+      { anim: "dead_hang", name: "Dead hang", dose: "2 × 30 s", note: "Relaja la espalda tras la cadena posterior." },
     ],
   },
   {
-    id: "viernes",
-    label: "Viernes",
-    focus: "Full Body + Movilidad activa",
-    duration: "~55 min",
-    philosophy: "El viernes integra todo y dedica tiempo real a la movilidad. La movilidad activa (no estiramientos pasivos) construye articulaciones resilientes.",
+    id: "viernes", label: "Viernes", focus: "Full body + Movilidad", duration: "~55 min",
+    philosophy: "El viernes integra todo y dedica tiempo real a la movilidad. La movilidad activa (no solo estirar pasivamente) construye articulaciones resistentes.",
     warmup: [
-      { name: "Comba ritmo variable", duration: "3 min", note: "Calentamiento más completo que otros días." },
-      { name: "World's greatest stretch", duration: "4 reps/lado", note: "Cadera, dorsal, hombro, torácica. Hazlo despacio." },
-      { name: "Squat profundo con pausa", duration: "10 reps", note: "Movilidad tobillo y cadera. Talones en el suelo." },
+      { anim: "rope", name: "Comba ritmo variable", dose: "3 min", note: "Algo más completo que otros días." },
+      { anim: "wgs", name: "World's greatest stretch", dose: "4 / lado", note: "Cadera, dorsal, hombro, torácica. Despacio." },
+      { anim: "deep_squat", name: "Sentadilla profunda con pausa", dose: "10 reps", note: "Talones en el suelo, pausa 2 s abajo." },
     ],
     blocks: [
-      {
-        title: "Bloque A — Fuerza integrada",
-        type: "fuerza",
-        sets: "3 series · 90s descanso",
-        exercises: [
-          { illustration: "pullup", name: "Pull-up + knee raise a 90°", reps: "6–8", muscles: "Dorsal, core hip flexor, serrato", note: "Rodillas solo a 90° (no al pecho) para evitar compresión lumbar.", risk: "medium", riskNote: "Si tienes tensión lumbar ese día: haz pull-ups sin knee raise." },
-          { illustration: "archer", name: "Push-up con palmada controlada", reps: "6", muscles: "Pectoral, tríceps, coordinación neuromuscular", note: "Para mantener reactividad neuromuscular. Aterrizaje suave.", risk: "low" },
-          { illustration: "pistol", name: "Pistol squat asistido en barra", reps: "5 / pierna", muscles: "Cuádriceps, glúteo, tobillo, equilibrio", note: "Agárrate a la barra con una mano. La movilidad que requiere es exactamente la que necesitas para los 60.", risk: "low" },
-        ],
-      },
-      {
-        title: "Bloque B — Movilidad activa",
-        type: "movilidad",
-        sets: "2 rondas · 45s descanso",
-        exercises: [
-          { illustration: "thoracic", name: "Rotación torácica cuadrupedia (carga)", reps: "10 / lado", muscles: "Columna torácica, intercostales, serrato", note: "Versión más amplia y lenta que la diaria.", risk: "low" },
-          { illustration: "wgs", name: "World's greatest stretch con pausa", reps: "8 reps lentas", muscles: "Cadera, dorsal, torácica, piriforme", note: "Pausa 3s en posición de rotación superior.", risk: "low" },
-        ],
-      },
-      {
-        title: "Bloque C — Cardio final zona 2",
-        type: "cardio",
-        sets: "Continuo 10 min",
-        exercises: [
-          { illustration: "jump_rope", name: "Comba ritmo conversacional", reps: "10 min", muscles: "Cardio aeróbico base", note: "Termina siempre en zona 2. 30+ min/semana acumulados = umbral longevidad.", risk: "low" },
-        ],
-      },
+      { title: "Bloque A — Fuerza integrada", type: "fuerza", sets: "3 series · 90 s descanso", exercises: [
+        { anim: "pullup_knee", name: "Pull-up + rodillas a 90°", reps: "6–8", muscles: "Dorsal, flexores de cadera, core", note: "Rodillas solo a 90°, no al pecho, para no redondear la lumbar.", risk: "medium", riskNote: "Si ese día tienes tensión lumbar: pull-ups normales." },
+        { anim: "decline_pu", name: "Push-up declinado con tempo 3-1-1", reps: "8–10", muscles: "Pectoral superior, deltoides, tríceps, core", note: "Pies en banco o barra baja. 3 s bajando, 1 s abajo, subida controlada. Cuerpo en bloque.", risk: "low", isNew: true, prog: "Sustituye al push-up con palmada: los impactos en muñeca y hombro no compensan lo poco que añaden a tu objetivo; la potencia ya la trabajas con la comba." },
+        { anim: "pistol", name: "Pistol squat asistido", reps: "5 / pierna", muscles: "Cuádriceps, glúteo, tobillo, equilibrio", note: "Una mano en un poste o barra. Baja todo lo que puedas controlando; la ayuda del brazo es la mínima necesaria.", risk: "low", prog: "Si aún no llegas abajo: siéntate en un banco a una pierna y levántate." },
+      ]},
+      { title: "Bloque B — Movilidad activa", type: "movilidad", sets: "2 rondas · 45 s descanso", exercises: [
+        { anim: "tspine", name: "Rotación torácica en cuadrupedia (amplia)", reps: "10 / lado", muscles: "Columna torácica, serrato", note: "Más amplia y lenta que la diaria, 2 s arriba.", risk: "low" },
+        { anim: "wgs", name: "World's greatest stretch con pausa", reps: "4 / lado", muscles: "Cadera, dorsal, torácica", note: "Pausa de 3 s con el brazo arriba, mirando la mano.", risk: "low" },
+      ]},
+      { title: "Bloque C — Cardio final zona 2", type: "cardio", sets: "Continuo 10 min", exercises: [
+        { anim: "rope", name: "Comba ritmo conversacional", reps: "10 min", muscles: "Base aeróbica", note: "Termina siempre suave. Recuerda: esto es una parte pequeña de tu cardio semanal (mira la nota de la pestaña Diaria).", risk: "low" },
+      ]},
     ],
     cooldown: [
-      "Child's pose con rotación lateral (30s/lado)",
-      "Respiración diafragmática tumbado 3 min",
+      { anim: "child", name: "Postura del niño con brazos a un lado", dose: "30 s / lado", note: "Camina las manos hacia un lado para estirar el dorsal contrario." },
+      { anim: "breathing", name: "Respiración diafragmática", dose: "3 min", note: "Una mano en el pecho, otra en el abdomen: solo se mueve la de abajo." },
     ],
   },
 ];
 
 const rationaleNotes = [
-  {
-    title: "Por qué estos 4 diarios y no otros",
-    text: "Los únicos ejercicios que cumplen tres criterios: (1) no acumulan fatiga real, (2) atacan directamente las causas de tu historial lumbar, y (3) tienen evidencia sólida para longevidad estructural.",
-  },
-  {
-    title: "Por qué siguen siendo solo 3 días de entrenamiento",
-    text: "La adaptación a la carga de fuerza ocurre en 48–72h. Entrenar diario con fuerza acumula fatiga tendinosa y neural, precisamente el mecanismo que acumula lesiones recurrentes.",
-  },
-  {
-    title: "Por qué la rutina diaria va PRIMERO en el día",
-    text: "Hacer dead bug + bird-dog antes de cualquier actividad reprograma el patrón de activación: el transverso se enciende primero, no la lumbar. Este orden neuromuscular se mantiene durante horas.",
-  },
+  { title: "Cardio: lo que le falta al plan", text: "Las recomendaciones de la OMS son 150–300 min/semana de actividad moderada (o 75–150 de vigorosa). Aquí hay ~30 min de comba. No es suficiente por sí solo: suma 30 min diarios caminando a paso vivo (o bici). El VO₂máx es uno de los predictores más fuertes de mortalidad, y los intervalos del miércoles son lo que lo empuja hacia arriba." },
+  { title: "Por qué 3 días de fuerza", text: "Tres sesiones no consecutivas de cuerpo completo cubren la recomendación de trabajar cada grupo muscular al menos 2 veces por semana (empuje L+V, tracción X+V, pierna L+X+V) y dejan 48 h de recuperación entre sesiones." },
+  { title: "Cómo progresar", text: "Cuando completes todas las series en el techo del rango con buena técnica, pasa a la variante más difícil o añade peso con una mochila. Si no progresas en 3–4 semanas, el problema suele ser sueño o proteína, no el plan." },
+  { title: "Por qué estos 4 diarios", text: "No generan fatiga, atacan directamente la estabilidad lumbar y la movilidad torácica y de hombro, y caben en 8–9 minutos. El horario da igual; que salgan casi todos los días, no." },
 ];
 
-const riskColors = { low: ACCENT, medium: WARN, high: DANGER };
-const riskLabels = { low: "Seguro", medium: "Precaución", high: "Riesgo" };
+const changes = [
+  "<b>Nordic curl eliminado</b> → peso muerto a una pierna + hamstring walkout. Los isquios se siguen trabajando, pero con una progresión que puedes hacer hoy.",
+  "<b>Push-up con palmada</b> → push-up declinado con tempo. Menos impacto en muñecas y hombros.",
+  "<b>Lunes sin pierna</b> → añadida zancada inversa. Ahora la pierna se trabaja 3 veces por semana.",
+  "<b>Glute bridge</b> → a una pierna. El bilateral se queda corto para alguien que hace dominadas.",
+  "<b>Intervalos del miércoles</b>: de 5 a 6–8 rondas.",
+  "<b>Afirmaciones corregidas</b>: «30 min/semana = umbral de longevidad» era falso (la OMS pide 150+). También se ha matizado lo de que el dead hang «predice independencia» o que la rutina diaria «reprograma» la activación durante horas.",
+  "<b>Regresiones y progresiones</b> en los ejercicios difíciles.",
+  "<b>Ilustraciones animadas</b> para todos los ejercicios. Toca una para ampliarla o pausarla.",
+];
 
-function ExerciseCard({ exercise, typeColor }) {
-  return (
-    <div style={{ padding: "16px 18px", borderBottom: "1px solid #f0ede6" }}>
-      <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-        <div style={{
-          width: 72, height: 72, background: "#f5f2eb", borderRadius: 6, flexShrink: 0,
-          padding: 8, display: "flex", alignItems: "center", justifyContent: "center",
-          border: "1px solid #e8e4dc",
-        }}>
-          <ExerciseIllustration type={exercise.illustration} />
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 4 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 14, color: "#1a1a1a", fontWeight: 500 }}>{exercise.name}</span>
-              {exercise.risk && (
-                <span style={{
-                  fontFamily: "'Courier New', monospace", fontSize: 9, padding: "1px 6px",
-                  border: `1px solid ${riskColors[exercise.risk]}`, color: "#666",
-                  background: `${riskColors[exercise.risk]}33`, borderRadius: 2, letterSpacing: "0.1em",
-                }}>{riskLabels[exercise.risk]}</span>
-              )}
-            </div>
-            <span style={{ fontFamily: "'Courier New', monospace", fontSize: 12, color: typeColor, whiteSpace: "nowrap" }}>
-              {exercise.reps}
-            </span>
+/* =====================================================================
+   UI
+   ===================================================================== */
+const app = document.getElementById('app');
+let active = 'diaria';
+try { const s = localStorage.getItem('rutina_tab'); if (s) active = s; } catch (e) {}
+
+const esc = s => String(s);
+const animBox = id => `<div class="anim" data-anim="${id}" role="button" aria-label="Animación: toca para ampliar"></div>`;
+
+function exCard(ex, typeColor) {
+  const risk = ex.risk ? `<span class="tag ${ex.risk}">${ex.risk === 'low' ? 'SEGURO' : 'PRECAUCIÓN'}</span>` : '';
+  const nw = ex.isNew ? `<span class="tag new">NUEVO</span>` : '';
+  return `<div class="ex">
+    ${animBox(ex.anim)}
+    <div>
+      <div class="ex-name">${esc(ex.name)}${nw}${risk}</div>
+      <div class="ex-reps" style="color:${typeColor}">${esc(ex.reps)}</div>
+      <div class="ex-mus">${esc(ex.muscles)}</div>
+      <div class="ex-note">${esc(ex.note)}</div>
+      ${ex.riskNote ? `<div class="risk">⚠ ${esc(ex.riskNote)}</div>` : ''}
+      ${ex.prog ? `<div class="prog">${esc(ex.prog)}</div>` : ''}
+    </div>
+  </div>`;
+}
+const rowItem = w => `<div class="row">${animBox(w.anim)}<div><div class="nm">${esc(w.name)}</div><div class="nt">${esc(w.note)}</div></div><div class="dz">${esc(w.dose)}</div></div>`;
+
+function renderDaily() {
+  return `
+    <div class="intro daily"><div class="kicker">Rutina diaria · 8–9 minutos</div><p>${dailyRoutine.subtitle}</p></div>
+    <details class="changes"><summary><span>Qué ha cambiado en v4</span><span class="pm"></span></summary><ul>${changes.map(c => `<li>${c}</li>`).join('')}</ul></details>
+    ${dailyRoutine.exercises.map((ex, i) => `
+      <div class="daily-card">
+        <div class="top">
+          ${animBox(ex.anim)}
+          <div>
+            <div class="num">#${i + 1} · ${ex.duration}</div>
+            <div class="ex-name" style="font-size:17px">${ex.name}</div>
+            <div class="ex-reps" style="background:#A0D8F533">${ex.reps}</div>
           </div>
-          <div style={{ fontSize: 11, color: "#999", marginBottom: 6 }}>{exercise.muscles}</div>
-          <div style={{ fontSize: 12, color: "#555", lineHeight: 1.55, fontStyle: "italic" }}>{exercise.note}</div>
-          {exercise.riskNote && (
-            <div style={{
-              marginTop: 6, padding: "6px 10px", background: "#fff8f0",
-              border: `1px solid ${WARN}`, borderRadius: 3, fontSize: 11,
-              color: "#b06020", lineHeight: 1.5,
-            }}>⚠️ {exercise.riskNote}</div>
-          )}
         </div>
-      </div>
-    </div>
-  );
+        <div class="why"><b>Por qué</b>${ex.why}</div>
+        <div class="cue"><b>CLAVE · </b>${ex.cue}</div>
+      </div>`).join('')}
+    <section style="margin-top:28px">
+      <div class="label">Justificación</div>
+      ${rationaleNotes.map(r => `<div class="note"><div class="h">${r.title}</div><div class="b">${r.text}</div></div>`).join('')}
+    </section>`;
+}
+function renderDay(day) {
+  return `
+    <div class="intro"><div class="kicker">${day.focus} · ${day.duration}</div><p>${day.philosophy}</p></div>
+    <div class="hint">Toca una animación para ampliarla · doble toque para pausar</div>
+    <section><div class="label">Calentamiento</div><div class="box">${day.warmup.map(rowItem).join('')}</div></section>
+    ${day.blocks.map((b, bi) => {
+      const col = b.type === 'cardio' ? '#E07050' : b.type === 'movilidad' ? '#7050C0' : '#1a1a1a';
+      return `<div class="blk open" data-blk="${bi}">
+        <button class="blk-h"><span><span class="ty ty-${b.type}" style="--c:${col}">${b.type}</span><span class="tt">${b.title}</span></span><span class="pm">−</span></button>
+        <div class="blk-b"><div class="blk-sets">${b.sets}</div>${b.exercises.map(e => exCard(e, col)).join('')}</div>
+      </div>`;
+    }).join('')}
+    <section style="margin-top:22px"><div class="label">Vuelta a la calma</div><div class="box">${day.cooldown.map(rowItem).join('')}</div></section>`;
 }
 
-function App() {
-  const [activeTab, setActiveTab] = useState("diaria");
-  const [openBlock, setOpenBlock] = useState(null);
-
-  const isDaily = activeTab === "diaria";
-  const day = days.find(d => d.id === activeTab);
-
-  return (
-    <div style={{ minHeight: "100vh", background: "#f5f2eb" }}>
-      <div style={{ background: "#1a1a1a", color: "#f5f2eb", padding: "44px 28px 32px", paddingTop: "max(44px, env(safe-area-inset-top))" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <div style={{
-            fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.3em",
-            color: "#666", marginBottom: 14, textTransform: "uppercase",
-          }}>Calistenia · Longevidad · 31 años · v3</div>
-          <h1 style={{
-            fontSize: "clamp(26px, 5vw, 44px)", fontWeight: 400, lineHeight: 1.15, margin: "0 0 12px",
-          }}>
-            Entrenamiento para<br />
-            <em style={{ color: ACCENT }}>los próximos 40 años</em>
-          </h1>
-          <p style={{ fontSize: 13, color: "#888", lineHeight: 1.7, margin: 0, maxWidth: 520 }}>
-            Rutina diaria de mantenimiento (8 min) + 3 sesiones de entrenamiento L/X/V.
-          </p>
-        </div>
-      </div>
-
-      <div style={{
-        background: "#edeae2", borderBottom: "1px solid #d5d0c5",
-        position: "sticky", top: 0, zIndex: 10,
-      }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", display: "flex", padding: "0 8px", overflowX: "auto" }}>
-          {[
-            { id: "diaria", label: "Diaria", sub: "365 días" },
-            ...days.map(d => ({ id: d.id, label: d.label, sub: d.focus.split(" + ")[0] })),
-          ].map(t => (
-            <button
-              key={t.id}
-              onClick={() => { setActiveTab(t.id); setOpenBlock(null); }}
-              style={{
-                flex: 1, minWidth: 80, padding: "14px 8px 12px", background: "none", border: "none",
-                borderBottom: activeTab === t.id ? (t.id === "diaria" ? `3px solid ${DAILY}` : `3px solid #1a1a1a`) : "3px solid transparent",
-                cursor: "pointer", textAlign: "center",
-              }}
-            >
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: 11,
-                fontWeight: activeTab === t.id ? 700 : 400,
-                color: activeTab === t.id ? "#1a1a1a" : "#999",
-                letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 2,
-              }}>{t.label}</div>
-              <div style={{ fontSize: 9, color: activeTab === t.id ? "#555" : "#bbb", fontStyle: "italic" }}>{t.sub}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "28px 24px 56px", paddingBottom: "max(56px, env(safe-area-inset-bottom))" }}>
-        {isDaily ? (
-          <>
-            <div style={{
-              background: "#1a1a1a", color: "#f5f2eb", borderRadius: 6,
-              padding: "20px 22px", marginBottom: 24, borderLeft: `4px solid ${DAILY}`,
-            }}>
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
-                color: DAILY, marginBottom: 6, textTransform: "uppercase",
-              }}>Rutina diaria · 8 minutos · mañana</div>
-              <div style={{ fontSize: 15, color: "#ccc", fontStyle: "italic", lineHeight: 1.6 }}>
-                {dailyRoutine.subtitle}
-              </div>
-            </div>
-
-            {dailyRoutine.exercises.map((ex, i) => (
-              <div key={ex.id} style={{
-                background: "white", border: "1px solid #ddd", borderRadius: 8,
-                padding: "18px 20px", marginBottom: 14,
-              }}>
-                <div style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: 10 }}>
-                  <div style={{
-                    width: 90, height: 90, background: "#f5f2eb", borderRadius: 8, flexShrink: 0,
-                    padding: 10, display: "flex", alignItems: "center", justifyContent: "center",
-                    border: `1px solid ${DAILY}55`,
-                  }}>
-                    <ExerciseIllustration type={ex.illustration} color="#2a3a4a" />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{
-                      fontFamily: "'Courier New', monospace", fontSize: 9, color: "#999",
-                      letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 3,
-                    }}>#{i + 1} · {ex.duration}</div>
-                    <div style={{ fontSize: 17, fontWeight: 500, color: "#1a1a1a", marginBottom: 4 }}>{ex.name}</div>
-                    <div style={{
-                      display: "inline-block", fontFamily: "'Courier New', monospace", fontSize: 12,
-                      color: "#555", background: `${DAILY}33`, padding: "2px 8px", borderRadius: 3,
-                    }}>{ex.reps}</div>
-                  </div>
-                </div>
-                <div style={{
-                  fontSize: 13, color: "#555", lineHeight: 1.65, marginBottom: 10,
-                  paddingTop: 10, borderTop: "1px solid #f0ede6",
-                }}>
-                  <span style={{
-                    fontFamily: "'Courier New', monospace", fontSize: 10, color: "#999",
-                    letterSpacing: "0.15em", textTransform: "uppercase", display: "block", marginBottom: 4,
-                  }}>Por qué</span>
-                  {ex.why}
-                </div>
-                <div style={{
-                  fontSize: 12, color: "#1a1a1a", lineHeight: 1.6,
-                  padding: "8px 12px", background: "#f5f2eb",
-                  borderLeft: `3px solid ${DAILY}`, borderRadius: 3,
-                }}>
-                  <strong style={{ fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.15em" }}>CUE · </strong>
-                  {ex.cue}
-                </div>
-              </div>
-            ))}
-
-            <div style={{ marginTop: 28 }}>
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
-                color: "#888", textTransform: "uppercase", marginBottom: 14,
-              }}>Justificación</div>
-              {rationaleNotes.map((r, i) => (
-                <div key={i} style={{
-                  marginBottom: 12, padding: "14px 18px", background: "white",
-                  border: "1px solid #ddd", borderRadius: 6, borderLeft: `3px solid ${ACCENT}`,
-                }}>
-                  <div style={{ fontSize: 13, color: "#1a1a1a", fontWeight: 500, marginBottom: 4 }}>{r.title}</div>
-                  <div style={{ fontSize: 12, color: "#666", lineHeight: 1.6 }}>{r.text}</div>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <div style={{
-              background: "#1a1a1a", color: "#f5f2eb", borderRadius: 6,
-              padding: "18px 22px", marginBottom: 24,
-            }}>
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
-                color: "#888", marginBottom: 6, textTransform: "uppercase",
-              }}>{day.focus} · {day.duration}</div>
-              <p style={{ fontSize: 13, color: "#ccc", lineHeight: 1.7, margin: 0, fontStyle: "italic" }}>
-                {day.philosophy}
-              </p>
-            </div>
-
-            <section style={{ marginBottom: 24 }}>
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
-                color: "#888", textTransform: "uppercase", marginBottom: 10,
-              }}>Calentamiento</div>
-              <div style={{ background: "white", border: "1px solid #ddd", borderRadius: 6, overflow: "hidden" }}>
-                {day.warmup.map((w, i) => (
-                  <div key={i} style={{
-                    padding: "12px 18px",
-                    borderBottom: i < day.warmup.length - 1 ? "1px solid #f0ede6" : "none",
-                    display: "grid", gridTemplateColumns: "1fr auto", gap: 12,
-                  }}>
-                    <div>
-                      <div style={{ fontSize: 13, color: "#1a1a1a", marginBottom: 2 }}>{w.name}</div>
-                      <div style={{ fontSize: 11, color: "#999", fontStyle: "italic" }}>{w.note}</div>
-                    </div>
-                    <div style={{ fontFamily: "'Courier New', monospace", fontSize: 11, color: "#555" }}>{w.duration}</div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {day.blocks.map((block, bi) => {
-              const isOpen = openBlock === bi;
-              const typeColor = block.type === "cardio" ? "#E07050" : block.type === "movilidad" ? "#7050C0" : "#1a1a1a";
-              return (
-                <section key={bi} style={{ marginBottom: 16 }}>
-                  <button
-                    onClick={() => setOpenBlock(isOpen ? null : bi)}
-                    style={{
-                      width: "100%",
-                      background: isOpen ? "#1a1a1a" : "white",
-                      color: isOpen ? "#f5f2eb" : "#1a1a1a",
-                      border: "1px solid #ddd",
-                      borderRadius: isOpen ? "6px 6px 0 0" : 6,
-                      padding: "14px 18px", cursor: "pointer",
-                      display: "flex", alignItems: "center", justifyContent: "space-between",
-                      textAlign: "left",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <span style={{
-                        fontFamily: "'Courier New', monospace", fontSize: 9, letterSpacing: "0.15em",
-                        textTransform: "uppercase", color: typeColor,
-                        border: `1px solid ${typeColor}`, padding: "2px 7px", borderRadius: 2,
-                      }}>{block.type}</span>
-                      <span style={{ fontSize: 14 }}>{block.title}</span>
-                    </div>
-                    <span style={{ fontSize: 16, fontFamily: "monospace" }}>{isOpen ? "−" : "+"}</span>
-                  </button>
-
-                  {isOpen && (
-                    <div style={{
-                      border: "1px solid #1a1a1a", borderTop: "none",
-                      borderRadius: "0 0 6px 6px", overflow: "hidden", background: "white",
-                    }}>
-                      <div style={{
-                        padding: "8px 18px", background: "#f5f2eb",
-                        borderBottom: "1px solid #e8e4dc",
-                        fontFamily: "'Courier New', monospace", fontSize: 11, color: "#888",
-                      }}>{block.sets}</div>
-                      {block.exercises.map((ex, ei) => (
-                        <ExerciseCard key={ei} exercise={ex} typeColor={typeColor} />
-                      ))}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-
-            <section style={{ marginBottom: 32 }}>
-              <div style={{
-                fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: "0.2em",
-                color: "#888", textTransform: "uppercase", marginBottom: 10,
-              }}>Vuelta a la calma</div>
-              <div style={{ background: "white", border: "1px solid #ddd", borderRadius: 6, overflow: "hidden" }}>
-                {day.cooldown.map((c, i) => (
-                  <div key={i} style={{
-                    padding: "10px 18px",
-                    borderBottom: i < day.cooldown.length - 1 ? "1px solid #f0ede6" : "none",
-                    fontSize: 12, color: "#555", fontStyle: "italic",
-                    display: "flex", gap: 8,
-                  }}>
-                    <span style={{ color: "#bbb" }}>—</span>{c}
-                  </div>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
-      </div>
-    </div>
-  );
+function render() {
+  unmountAll();
+  const tabs = [{ id: 'diaria', label: 'Diaria', sub: '365 días' }, ...days.map(d => ({ id: d.id, label: d.label, sub: d.focus.split(' + ')[0] }))];
+  const day = days.find(d => d.id === active);
+  app.innerHTML = `
+    <header class="top"><div class="wrap">
+      <div class="kicker">Calistenia · Longevidad · v4</div>
+      <h1>Entrenamiento para<br><em>los próximos 40 años</em></h1>
+      <p class="lead">Rutina diaria de mantenimiento (8–9 min) + 3 sesiones de fuerza L/X/V + caminar a diario.</p>
+    </div></header>
+    <nav class="tabs"><div class="wrap">${tabs.map(t => `<button data-tab="${t.id}" class="${t.id === active ? 'on' : ''} ${t.id === 'diaria' ? 'daily' : ''}"><div class="t1">${t.label}</div><div class="t2">${t.sub}</div></button>`).join('')}</div></nav>
+    <main class="wrap">${day ? renderDay(day) : renderDaily()}</main>`;
+  mountAnims(app);
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+app.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { active = tab.dataset.tab; try { localStorage.setItem('rutina_tab', active); } catch (err) {} render(); window.scrollTo({ top: 0 }); return; }
+  const bh = e.target.closest('.blk-h');
+  if (bh) { const b = bh.parentElement; b.classList.toggle('open'); bh.querySelector('.pm').textContent = b.classList.contains('open') ? '−' : '+'; return; }
+  const an = e.target.closest('.anim');
+  if (an) { const card = an.closest('.ex, .row, .daily-card'); if (card) card.classList.toggle('big'); }
+});
+app.addEventListener('dblclick', e => {
+  const an = e.target.closest('.anim');
+  if (an && an._player) { an._player.paused = !an._player.paused; an.classList.toggle('paused', an._player.paused); }
+});
+
+/* modo depuración: ?debug muestra todas las animaciones en 6 fases */
+if (new URLSearchParams(location.search).has('debug')) {
+  let h = '<div class="dbg">';
+  for (const [id, a] of Object.entries(ANIMS)) {
+    const total = a.fn ? a.period : a.frames.reduce((s, f) => s + f[1] + f[2], 0);
+    h += `<div style="align-self:center">${id}</div>`;
+    for (let i = 0; i < 6; i++) h += `<div class="anim" data-anim="${id}" data-static="${Math.round(total * i / 6)}"></div>`;
+  }
+  app.innerHTML = h + '</div>';
+  mountAnims(app);
+} else {
+  render();
+  requestAnimationFrame(tick);
+}
 </script>
 </body>
 </html>
